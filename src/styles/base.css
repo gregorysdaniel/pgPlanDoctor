@@ -1,0 +1,259 @@
+:root {
+  color-scheme: dark;
+  font-family: var(--font-ui);
+  color: #eceef1;
+  background: #17191d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-brand: "Poppins", "Avenir Next", "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+  --weight-body: 400;
+  --weight-title: 600;
+  --weight-control: 600;
+  --weight-emphasis: 700;
+
+  --page: #17191d;
+  --surface: #1c1f24;
+  --surface-subtle: #25282e;
+  --surface-raised: #202329;
+  --code-surface: #121418;
+
+  --ink: #eceef1;
+  --ink-muted: #a5abb3;
+  --ink-faint: #747c87;
+
+  --border: #343941;
+  --border-strong: #484e58;
+  --pattern: #272a2f;
+
+  --primary: #7594c4;
+  --primary-hover: #91aad0;
+  --primary-soft: #242c39;
+  --button-primary: #4d6f9f;
+  --button-primary-hover: #587bad;
+  --button-primary-active: #425f88;
+  --button-primary-text: #ffffff;
+  --time-low: #77818e;
+  --time-medium: #6f89ad;
+  --time-high: #7898ca;
+  --time-dominant: #a2b9dd;
+  --attention: #d49a5b;
+  --attention-soft: #382b20;
+  --danger: #f08088;
+  --danger-soft: #3c242a;
+  --success: #69c39c;
+  --success-soft: #20382f;
+  --information: #a5abb3;
+  --information-soft: #262a30;
+
+  --shadow-button: none;
+  --shadow-raised: 0 8px 20px rgba(5, 8, 14, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--page);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-body);
+}
+
+.pg-plan-doctor :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--weight-title);
+}
+
+strong,
+b {
+  font-weight: var(--weight-emphasis);
+}
+
+button,
+textarea,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+}
+
+.pg-plan-doctor {
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--page);
+
+  /* Contêiner das páginas; o grafo ocupa a largura total. */
+  --page-container: min(1360px, calc(100% - 64px));
+  --header-height: 56px;
+
+  --text-page-title: clamp(24px, 2vw, 28px);
+  --text-page-lead: 15px;
+  --text-section-title: 20px;
+  --text-component-title: 16px;
+  --text-body: 15px;
+  --text-small: 13px;
+  --text-label: 12px;
+  --leading-page-title: 1.25;
+  --leading-copy: 1.7;
+  --tracking-page-title: -0.015em;
+  --tracking-section-title: -0.01em;
+
+  --el-color-primary: var(--primary);
+  --el-color-primary-dark-2: var(--primary-hover);
+  --el-color-primary-light-3: color-mix(in srgb, var(--primary) 72%, var(--surface));
+  --el-color-primary-light-5: color-mix(in srgb, var(--primary) 52%, var(--surface));
+  --el-color-primary-light-7: color-mix(in srgb, var(--primary) 34%, var(--surface));
+  --el-color-primary-light-8: var(--primary-soft);
+  --el-color-primary-light-9: var(--primary-soft);
+  --el-color-danger: var(--danger);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--danger) 80%, black);
+  --el-color-danger-light-3: color-mix(in srgb, var(--danger) 72%, var(--surface));
+  --el-color-danger-light-5: color-mix(in srgb, var(--danger) 52%, var(--surface));
+  --el-color-danger-light-7: color-mix(in srgb, var(--danger) 34%, var(--surface));
+  --el-color-danger-light-8: var(--danger-soft);
+  --el-color-danger-light-9: var(--danger-soft);
+  --el-color-warning: var(--attention);
+  --el-color-warning-dark-2: color-mix(in srgb, var(--attention) 80%, black);
+  --el-color-warning-light-3: color-mix(in srgb, var(--attention) 72%, var(--surface));
+  --el-color-warning-light-5: color-mix(in srgb, var(--attention) 52%, var(--surface));
+  --el-color-warning-light-7: color-mix(in srgb, var(--attention) 34%, var(--surface));
+  --el-color-warning-light-8: var(--attention-soft);
+  --el-color-warning-light-9: var(--attention-soft);
+  --el-color-success: var(--success);
+  --el-color-success-dark-2: color-mix(in srgb, var(--success) 80%, black);
+  --el-color-success-light-3: color-mix(in srgb, var(--success) 72%, var(--surface));
+  --el-color-success-light-5: color-mix(in srgb, var(--success) 52%, var(--surface));
+  --el-color-success-light-7: color-mix(in srgb, var(--success) 34%, var(--surface));
+  --el-color-success-light-8: var(--success-soft);
+  --el-color-success-light-9: var(--success-soft);
+  --el-color-info: var(--information);
+  --el-color-info-dark-2: color-mix(in srgb, var(--information) 80%, black);
+  --el-color-info-light-3: color-mix(in srgb, var(--information) 72%, var(--surface));
+  --el-color-info-light-5: color-mix(in srgb, var(--information) 52%, var(--surface));
+  --el-color-info-light-7: color-mix(in srgb, var(--information) 34%, var(--surface));
+  --el-color-info-light-8: var(--information-soft);
+  --el-color-info-light-9: var(--information-soft);
+  --el-bg-color: var(--surface);
+  --el-bg-color-page: var(--page);
+  --el-bg-color-overlay: var(--surface-raised);
+  --el-fill-color: var(--surface-subtle);
+  --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--surface-subtle);
+  --el-fill-color-lighter: var(--surface-subtle);
+  --el-fill-color-extra-light: var(--surface-raised);
+  --el-fill-color-dark: var(--border);
+  --el-fill-color-darker: var(--border-strong);
+  --el-border-color: var(--border);
+  --el-border-color-light: var(--border);
+  --el-border-color-lighter: var(--border);
+  --el-border-color-extra-light: var(--border);
+  --el-border-color-dark: var(--border-strong);
+  --el-border-color-darker: var(--border-strong);
+  --el-border-radius-base: 8px;
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-muted);
+  --el-text-color-secondary: var(--ink-muted);
+  --el-text-color-placeholder: var(--ink-faint);
+  --el-text-color-disabled: var(--ink-faint);
+  --el-disabled-bg-color: var(--surface-subtle);
+  --el-disabled-border-color: var(--border);
+  --el-disabled-text-color: var(--ink-faint);
+  --el-mask-color: rgba(5, 8, 14, 0.72);
+  --el-mask-color-extra-light: rgba(5, 8, 14, 0.42);
+  --el-box-shadow-light: var(--shadow-raised);
+  --el-font-family: var(--font-ui);
+}
+
+.pg-plan-doctor .el-button {
+  min-height: 40px;
+  padding-inline: 16px;
+  border-width: 1px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: var(--weight-control);
+}
+
+.pg-plan-doctor .el-button > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.pg-plan-doctor .el-button > span > svg {
+  flex: 0 0 auto;
+}
+
+.pg-plan-doctor .el-button--primary:not(.is-disabled) {
+  border-color: var(--button-primary);
+  color: var(--button-primary-text);
+  background: var(--button-primary);
+  box-shadow: var(--shadow-button);
+}
+
+.pg-plan-doctor .el-button--primary:not(.is-disabled):hover,
+.pg-plan-doctor .el-button--primary:not(.is-disabled):focus-visible {
+  border-color: var(--button-primary-hover);
+  color: var(--button-primary-text);
+  background: var(--button-primary-hover);
+}
+
+.pg-plan-doctor .el-button--primary:not(.is-disabled):active {
+  border-color: var(--button-primary-active);
+  color: var(--button-primary-text);
+  background: var(--button-primary-active);
+  box-shadow: none;
+}
+
+.pg-plan-doctor .el-button--primary.is-disabled {
+  border-color: var(--border);
+  color: var(--ink-faint);
+  background: var(--surface-subtle);
+  box-shadow: none;
+}
+
+.pg-plan-doctor .el-button--default {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.pg-plan-doctor .el-button--default:not(.is-disabled):hover,
+.pg-plan-doctor .el-button--default:not(.is-disabled):focus-visible {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
