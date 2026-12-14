@@ -1,0 +1,464 @@
+@media (min-width: 1025px) {
+  .analysis-screen {
+    display: grid;
+    height: calc(100dvh - var(--header-height));
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .analysis-workspace,
+  .graph-pane {
+    min-height: 0;
+  }
+
+  .analysis-workspace {
+    overflow: hidden;
+  }
+
+  .graph-canvas {
+    min-height: 0;
+  }
+
+  .analysis-tools {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 800px) {
+  .input-workspace {
+    padding-block: 20px;
+  }
+
+  .input-workspace__header {
+    margin-bottom: 16px;
+  }
+
+  .input-workspace__header h1 {
+    font-size: var(--text-page-title);
+  }
+
+}
+
+@media (max-width: 1240px) {
+  .pg-plan-doctor {
+    --page-container: calc(100% - 40px);
+  }
+
+  .app-header__inner {
+    gap: 20px;
+  }
+
+  .analysis-workspace {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
+  .analysis-workspace--tools-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 1024px) {
+  .analysis-workspace {
+    grid-template-areas:
+      "graph"
+      "tools";
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-workspace--tools-collapsed {
+    grid-template-areas: "graph";
+  }
+
+  .graph-pane {
+    border-left: 0;
+  }
+
+  .analysis-tools {
+    border-top: 1px solid var(--border);
+  }
+
+  .learning-article__layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .learning-toc {
+    position: static;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    grid-row: 1;
+  }
+
+  .learning-toc ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 760px) {
+  .pg-plan-doctor {
+    --page-container: calc(100% - 32px);
+    --header-height: 104px;
+  }
+
+  .app-header__inner {
+    min-height: auto;
+    padding: 5px 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .app-header__nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+    gap: 18px;
+  }
+
+  .header-nav__link {
+    min-height: 34px;
+    font-size: 13px;
+  }
+
+  .app-header__actions {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 6px;
+  }
+
+  .app-header__actions .el-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: 0;
+  }
+
+  .brand__symbol {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .brand__name {
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .language-menu-button {
+    min-width: 36px;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+
+  .language-menu-button > svg:first-child,
+  .language-menu-button__chevron {
+    display: none;
+  }
+
+  .input-workspace {
+    padding: 24px 0 36px;
+  }
+
+  .input-workspace__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .input-workspace__header h1 {
+    font-size: var(--text-page-title);
+  }
+
+  .input-workspace__help {
+    min-height: 44px;
+  }
+
+  .pg-plan-doctor .el-button,
+  .language-menu-button,
+  .plan-example-button,
+  .header-nav__link {
+    min-height: 44px;
+  }
+
+  .app-header__actions .el-button,
+  .language-menu-button {
+    min-width: 44px;
+  }
+
+  .plan-editor__header {
+    min-height: 52px;
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .plan-editor__header .plan-example-button {
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  .plan-editor__actions .el-button {
+    min-width: 150px;
+    margin: 0;
+  }
+
+  .code-editor {
+    height: clamp(240px, calc(100dvh - 530px), 420px);
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .code-editor__textarea {
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+
+  .input-recents__list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .input-recents__list time {
+    grid-column: 1;
+  }
+
+  .input-recents__list .el-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .input-recents h2 {
+    font-size: 18px;
+  }
+
+  .graph-pane__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .graph-canvas {
+    padding: 0;
+  }
+
+  .plan-tree-container {
+    min-height: 540px;
+  }
+
+  .plan-tree-toolbar {
+    top: 10px;
+    right: 10px;
+  }
+
+  .plan-tree-hint {
+    display: none;
+  }
+
+  .graph-legend {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .graph-legend__keys {
+    justify-content: flex-start;
+  }
+
+  .analysis-tip-detail {
+    padding-inline: 16px;
+  }
+
+  .learning-index {
+    padding: 38px 0 58px;
+  }
+
+  .learning-index__header {
+    padding-bottom: 30px;
+  }
+
+  .learning-index__title {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .learning-index h1 {
+    font-size: var(--text-page-title);
+  }
+
+  .learning-index__title p {
+    font-size: var(--text-page-lead);
+  }
+
+  .learning-path {
+    padding-top: 34px;
+  }
+
+  .learning-path li a {
+    min-height: 0;
+    padding: 18px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .learning-path__article-icon {
+    display: none;
+  }
+
+  .learning-path__copy strong {
+    font-size: 16px;
+  }
+
+  .learning-path__copy > span {
+    font-size: 13px;
+  }
+
+  .learning-glossary {
+    padding: 18px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .learning-glossary__icon {
+    display: none;
+  }
+
+  .learning-glossary h2 {
+    font-size: 16px;
+  }
+
+  .learning-glossary p {
+    font-size: 13px;
+  }
+
+  .learning-glossary > a {
+    font-size: 0;
+  }
+
+  .learning-glossary > a svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .learning-article {
+    padding: 18px 0 58px;
+  }
+
+  .learning-article__layout {
+    padding-top: 12px;
+  }
+
+  .learning-article__header h1 {
+    font-size: var(--text-page-title);
+  }
+
+  .learning-article__header p {
+    font-size: var(--text-page-lead);
+  }
+
+  .learning-toc ul {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-section {
+    padding: 34px 0;
+  }
+
+  .learning-section h2,
+  .learning-references h2 {
+    font-size: var(--text-section-title);
+  }
+
+  .learning-section > p {
+    font-size: var(--text-body);
+  }
+
+  .learning-pagination {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-pagination > span {
+    display: none;
+  }
+
+  .learning-pagination__next {
+    border-left: 0 !important;
+  }
+
+  .glossary-page {
+    padding: 18px 0 58px;
+  }
+
+  .glossary-header {
+    padding: 12px 0 28px;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .glossary-header__icon {
+    width: 28px;
+    height: 36px;
+  }
+
+  .glossary-header h1 {
+    font-size: var(--text-page-title);
+  }
+
+  .glossary-header p {
+    font-size: var(--text-page-lead);
+  }
+
+  .glossary-tools {
+    padding-top: 26px;
+    padding-bottom: 32px;
+  }
+
+  .glossary-list {
+    grid-template-columns: 1fr;
+  }
+
+  .glossary-list article {
+    padding: 19px 2px;
+  }
+
+  .project-info {
+    padding: 36px 0 56px;
+  }
+
+  .project-info__header {
+    padding-bottom: 20px;
+  }
+
+  .project-info__header h1 {
+    font-size: var(--text-page-title);
+  }
+
+  .project-info__header p {
+    font-size: var(--text-page-lead);
+  }
+
+  .project-info__document > section {
+    padding: 30px 0;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

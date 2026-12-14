@@ -1,0 +1,351 @@
+.heuristic-learning-link {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.heuristic-learning-link:hover {
+  color: var(--primary-hover);
+}
+
+.technical-term {
+  padding: 0;
+  border: 0;
+  color: var(--primary);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.technical-term-glossary-link {
+  display: inline-flex;
+  margin-top: 8px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.heuristic-limit {
+  margin: 20px 0;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--attention) 30%, transparent);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.heuristic-learning-link {
+  display: block;
+  margin: -6px 0 17px;
+}
+
+/* Dicas da visualização */
+
+.analysis-tools {
+  grid-area: tools;
+  min-width: 0;
+  background: var(--surface);
+}
+
+.analysis-tools__header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.analysis-tools__header h2 {
+  margin: 0;
+}
+
+.analysis-tools__header h2 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.analysis-tools__title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.analysis-tools__close {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.analysis-tools__close:hover,
+.analysis-tools__back:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.analysis-tools__back {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--ink-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.analysis-tips {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.analysis-tip-detail {
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.analysis-tips__count {
+  min-width: 21px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  color: var(--attention);
+  background: var(--attention-soft);
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.analysis-tips__empty {
+  margin: 0;
+  padding: 14px 18px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.analysis-tip-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analysis-tip-list button {
+  display: grid;
+  width: 100%;
+  gap: 7px;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.analysis-tip-list button:hover {
+  background: var(--surface-raised);
+}
+
+.analysis-tip-list strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.analysis-tip-list__heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.analysis-tip-list__heading em {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--attention);
+  background: var(--attention-soft);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.analysis-tip-list__node {
+  color: var(--ink-faint);
+  font-family: var(--font-code);
+  font-size: 10px;
+}
+
+.analysis-tip-list p {
+  margin: 1px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.analysis-tip-detail {
+  border-left: 0;
+}
+
+.analysis-tip-detail__node {
+  margin: 0;
+  color: var(--ink-faint);
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.analysis-tip-detail > h3 {
+  margin: 7px 0 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.analysis-node-tips {
+  margin: 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.analysis-node-tips__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.analysis-node-tips__heading h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--weight-title);
+}
+
+.analysis-node-tips ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analysis-node-tips button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-muted);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.analysis-node-tips button:hover {
+  background: var(--surface-raised);
+}
+
+.analysis-node-tips button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+.analysis-node-tips button > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.analysis-node-tips__metric {
+  flex: 0 0 auto;
+  font-family: var(--font-code);
+  font-size: 11px;
+}
+
+.analysis-tip-structure {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 0;
+}
+
+.analysis-tip-structure dt {
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analysis-tip-structure dd {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.analysis-tip-detail .heuristic-limit {
+  margin: 18px 0 0;
+  padding-top: 15px;
+  font-size: 12px;
+}
+
+.analysis-tip-detail__links {
+  display: grid;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.analysis-tip-detail__links .heuristic-learning-link {
+  margin: 0;
+  font-size: 12px;
+}
+
+.analysis-tip-detail__links .el-link {
+  justify-content: flex-start;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.original-plan-dialog pre {
+  max-height: 65vh;
+  margin: 0;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--code-surface);
+  font-size: 13px;
+  line-height: 1.65;
+}

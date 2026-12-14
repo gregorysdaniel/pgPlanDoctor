@@ -76,3 +76,7 @@ npm run preview
 ```
 
 Os links de feedback e benchmark já têm endereços padrão. Caso queira substituí-los na cópia local, crie um arquivo `.env` com as variáveis opcionais `VITE_FEEDBACK_FORM_URL` e `VITE_BENCHMARK_GITHUB_URL`.
+
+## Publicação
+
+O [workflow de publicação](.github/workflows/deploy-pages.yml) publica no GitHub Pages após um push em `main` ou por acionamento manual.

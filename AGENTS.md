@@ -6,6 +6,15 @@ O pgPlanDoctor é uma aplicação Vue 3 e TypeScript para analisar e visualizar 
 
 Consulte o `README.md` para execução e publicação e `docs/architecture.md` para o funcionamento da aplicação.
 
+## Continuidade entre sessões
+
+- Comece com `git status --short --branch` e confira as mudanças existentes nos arquivos da tarefa. Preserve o trabalho de outras sessões.
+- Para retomar uma tarefa, leia o registro correspondente em `docs/tasks/active/`, quando houver. Confira o progresso no código e no Git antes de continuar.
+- Se o trabalho precisar passar para outra sessão, copie `docs/tasks/template.md` para `docs/tasks/active/<tarefa>.md` ou atualize o registro existente. Inclua o próximo passo e as validações realizadas e pendentes. Dispense o registro para mudanças concluídas na mesma sessão.
+- Ao trocar de máquina ou de cópia de trabalho, confira se o registro e as alterações estão disponíveis no destino. Arquivos locais sem commit ficam na cópia original.
+- Para tarefas simultâneas, prefira uma branch e uma worktree por tarefa. Coordene edições em arquivos compartilhados. Não inclua planos reais, credenciais ou conversas nos registros.
+- Ao concluir uma tarefa, retire seu registro de `active/` e preserve decisões arquiteturais duradouras em `docs/decisions/`, seguindo o formato existente.
+
 ## Organização
 
 - `src/domain/plan.ts`: modelo do plano.
@@ -16,10 +25,11 @@ Consulte o `README.md` para execução e publicação e `docs/architecture.md` p
 - `src/components/`: componentes da interface.
 - `src/composables/usePlanSession.ts`: plano e entrada da sessão.
 - `src/composables/useRecentPlans.ts`: histórico local.
-- `src/i18n/index.ts`: mensagens e estado do idioma.
+- `src/i18n/index.ts`: estado do idioma e tradução.
+- `src/i18n/messages/`: mensagens dos dois idiomas por área.
 - `src/content/`: artigos e glossário nos dois idiomas.
 - `src/data/`: exemplos de planos.
-- `src/styles.css`: tokens e estilos globais.
+- `src/styles.css`: ordem de carregamento dos estilos de `src/styles/`.
 
 Mantenha a validação e as heurísticas no domínio. O D3 calcula o layout de uma árvore já convertida. Use o Vue Router para navegação e os composables para o estado compartilhado.
 
@@ -32,7 +42,7 @@ Mantenha a validação e as heurísticas no domínio. O D3 calcula o layout de u
 - Formate números e datas com `Intl` no idioma ativo.
 - Mantenha termos de operadores, relações, índices e expressões conforme o plano original.
 - Reserve comentários para decisões, limitações e casos que o código não explica por si só.
-- Concentre instruções para agentes neste arquivo. O README e a documentação devem descrever o produto, sua operação e sua arquitetura.
+- Concentre as instruções neste arquivo. O Codex o lê diretamente e o Claude Code o importa por meio de `CLAUDE.md`. O README e a documentação devem descrever o produto, sua operação e sua arquitetura.
 - Siga o padrão dos commits existentes: mensagens curtas em inglês e minúsculas.
 
 ## Planos e métricas
@@ -67,7 +77,7 @@ Apresente evidência, interpretação, próximo passo e forma de validação sep
 ## Interface
 
 - Preserve o tema escuro único, a composição compacta e as superfícies planas.
-- Reutilize os tokens de `src/styles.css` para cores, espaçamento, tipografia e dimensões.
+- Reutilize os tokens de `src/styles/base.css` para cores, espaçamento, tipografia e dimensões. Edite o módulo da área afetada e confira as regras em `src/styles/responsive.css`.
 - Use fonte de sistema na interface, Poppins na marca e JetBrains Mono em código e dados técnicos.
 - Mantenha o contêiner compartilhado de até 1360 px nas páginas; a análise aproveita a largura disponível.
 - Use azul para ações, foco e seleção; laranja para pontos de atenção; vermelho para erros.

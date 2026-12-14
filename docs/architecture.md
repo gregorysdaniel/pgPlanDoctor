@@ -49,9 +49,9 @@ O histórico por hash permite abrir e atualizar essas URLs sem exigir que o serv
 
 `PlanInputView.vue` converte o JSON e abre a rota de análise somente depois de obter um `PlanNode` válido. A rota `#/analise` também possui uma guarda: quando nenhum plano foi carregado na sessão, o acesso direto volta para a entrada.
 
-O tema escuro único é definido pelos tokens globais em `styles.css`. Os mesmos tokens controlam cores, tipografia, dimensões e estilos dos componentes do Element Plus.
+O arquivo `styles.css` define a ordem da cascata. O tema escuro e os estilos compartilhados do Element Plus ficam em `styles/base.css`. Os módulos de cada área vêm em seguida. O arquivo `styles/responsive.css` reúne os ajustes finais por tamanho de tela e preferência de movimento reduzido.
 
-O idioma fica em `i18n/index.ts`. A aplicação aceita `pt-BR` e `en`, usa a preferência persistida ou o idioma do navegador e atualiza o atributo `lang`, os metadados e os formatos de número e data. As URLs e os slugs permanecem estáveis nos dois idiomas.
+O idioma fica em `i18n/index.ts`. Cada módulo em `i18n/messages/` reúne as traduções de uma área. O TypeScript verifica se as chaves em inglês correspondem às do português. A aplicação aceita `pt-BR` e `en`, usa a preferência persistida ou o idioma do navegador e atualiza o atributo `lang`, os metadados e os formatos de número e data. As URLs e os slugs permanecem estáveis nos dois idiomas.
 
 As regras e o parser produzem os mesmos dados independentemente do idioma. Textos de erro, descrições de operadores e explicações das heurísticas são resolvidos pelas mensagens de localização durante a apresentação; por isso, trocar o idioma atualiza uma análise já aberta sem processar novamente o JSON.
 
@@ -100,3 +100,9 @@ O feedback é coletado em um [Google Forms externo](https://docs.google.com/form
 - a análise carregada existe somente durante a sessão; apenas os dez planos recentes ficam no armazenamento local;
 - planos muito grandes ainda podem exigir bastante navegação mesmo com pan, zoom e ajuste à tela;
 - apenas o formato JSON possui parser.
+
+## Decisões arquiteturais
+
+- [001 — Processamento local dos planos](decisions/001-local-processing.md)
+- [002 — Separação entre o plano e a árvore visual](decisions/002-tree-layout.md)
+- [003 — Heurísticas locais e validação no banco](decisions/003-heuristics.md)
