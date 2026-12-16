@@ -115,13 +115,12 @@
 }
 
 html {
-  min-width: 320px;
   background: var(--page);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
@@ -176,20 +175,24 @@ pre {
   color: var(--ink);
   background: var(--page);
 
-  /* Contêiner das páginas; o grafo ocupa a largura total. */
+  /* O cabeçalho e as páginas de leitura compartilham o mesmo contêiner. */
   --page-container: min(1360px, calc(100% - 64px));
   --header-height: 56px;
+  --panel-gap: 16px;
+  --panel-padding: 18px;
+  --panel-radius: 6px;
+  --control-radius: 4px;
 
-  --text-page-title: clamp(24px, 2vw, 28px);
-  --text-page-lead: 15px;
-  --text-section-title: 20px;
-  --text-component-title: 16px;
+  --text-page-title: clamp(22px, 2vw, 26px);
+  --text-page-lead: 14px;
+  --text-section-title: 18px;
+  --text-component-title: 15px;
   --text-body: 15px;
   --text-small: 13px;
   --text-label: 12px;
   --leading-page-title: 1.25;
   --leading-copy: 1.7;
-  --tracking-page-title: -0.015em;
+  --tracking-page-title: -0.03em;
   --tracking-section-title: -0.01em;
 
   --el-color-primary: var(--primary);
@@ -243,7 +246,7 @@ pre {
   --el-border-color-extra-light: var(--border);
   --el-border-color-dark: var(--border-strong);
   --el-border-color-darker: var(--border-strong);
-  --el-border-radius-base: 8px;
+  --el-border-radius-base: var(--control-radius);
   --el-text-color-primary: var(--ink);
   --el-text-color-regular: var(--ink-muted);
   --el-text-color-secondary: var(--ink-muted);
@@ -262,7 +265,7 @@ pre {
   min-height: 40px;
   padding-inline: 16px;
   border-width: 1px;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   font-size: 14px;
   font-weight: var(--weight-control);
 }

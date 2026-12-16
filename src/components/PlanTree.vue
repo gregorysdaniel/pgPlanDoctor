@@ -36,20 +36,21 @@ const translateX = ref(0)
 const translateY = ref(0)
 const isPanning = ref(false)
 
-const nodeWidth = 264
+const nodeWidth = 222
 const expandedNodeWidth = computed(() => Math.max(280, Math.min(420, viewportWidth.value - 28)))
 const compactNodeHeight = 122
 const expandedNodeHeight = 520
-const horizontalGap = 44
+const horizontalGap = 34
 const verticalGap = 32
-const paddingX = 32
+const paddingX = 12
 const paddingY = 40
 const outputWidth = 200
-const outputGap = 44
+const outputGap = 34
 const minimumScale = 0.16
-const readableMinimumScale = 0.95
+const readableMinimumScale = 0.9
 const maximumScale = 2.4
 
+const zoomLabel = computed(() => new Intl.NumberFormat(locale.value, { style: 'percent' }).format(zoom.value))
 const rowFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const decimalFormatter = computed(
   () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
@@ -57,7 +58,7 @@ const decimalFormatter = computed(
 const timeFormatter = computed(
   () => new Intl.NumberFormat(locale.value, {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 3,
   }),
 )
 
@@ -69,11 +70,15 @@ let resizeAnchor: { id: string; x: number; y: number } | null = null
 onMounted(() => {
   if (!container.value) return
 
+  let windowWidth = window.innerWidth
   resizeObserver = new ResizeObserver(([entry]) => {
+    // Reenquadrar ao girar o dispositivo, sem mover a câmera ao recolher o painel.
+    const windowResized = windowWidth !== window.innerWidth
+    windowWidth = window.innerWidth
     viewportWidth.value = entry?.contentRect.width ?? 0
     viewportHeight.value = entry?.contentRect.height ?? 0
 
-    if (!hasInitialFit && viewportWidth.value > 0 && viewportHeight.value > 0) {
+    if ((!hasInitialFit || windowResized) && viewportWidth.value > 0 && viewportHeight.value > 0) {
       hasInitialFit = true
       void nextTick(fitForReading)
     }
@@ -325,7 +330,7 @@ function accessibleLabel(node: PlanNode): string {
 
 function outputAccessibleLabel(): string {
   const times = outputTimes.value.map((item) => `${item.label} ${item.value}`)
-  return [t('tree.outputTitle'), formatRows(props.plan), ...times].join(', ')
+  return [t('tree.outputTitle'), compactRows(props.plan), ...times].join(', ')
 }
 
 function clampScale(value: number): number {
@@ -424,11 +429,14 @@ defineExpose({ focusNode })
   <header class="graph-pane__header">
     <div class="graph-pane__title-row">
       <slot name="heading" />
+      <span class="graph-pane__count">{{ rowFormatter.format(layout.nodes.length) }}</span>
     </div>
+    <slot name="actions" />
     <div class="plan-tree-toolbar" role="group" :aria-label="t('tree.controls')">
       <button type="button" :aria-label="t('tree.zoomOut')" :title="t('tree.zoomOut')" @click="zoomBy(1 / 1.2)">
         <PhMagnifyingGlassMinus :size="18" aria-hidden="true" />
       </button>
+      <span class="plan-tree-toolbar__zoom">{{ zoomLabel }}</span>
       <button type="button" :aria-label="t('tree.zoomIn')" :title="t('tree.zoomIn')" @click="zoomBy(1.2)">
         <PhMagnifyingGlassPlus :size="18" aria-hidden="true" />
       </button>
@@ -542,7 +550,7 @@ defineExpose({ focusNode })
               aria-hidden="true"
             />
             <text class="plan-node__title" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 27">
-              {{ truncate(item.node.data.type, 22) }}
+              {{ truncate(item.node.data.type, 18) }}
             </text>
             <text
               v-if="subtitle(item.node.data)"
@@ -550,10 +558,10 @@ defineExpose({ focusNode })
               :x="-nodeWidth / 2 + 15"
               :y="topOf(item.node.data) + 52"
             >
-              {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 29) }}
+              {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 25) }}
             </text>
             <text class="plan-node__rows" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 80">
-              {{ truncate(compactRows(item.node.data), 29) }}
+              {{ truncate(compactRows(item.node.data), 24) }}
             </text>
             <text v-if="item.node.data.metrics.loops" class="plan-node__time" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 103">
               {{ formatTime(item.node.data) }}
@@ -619,7 +627,7 @@ defineExpose({ focusNode })
             {{ t('tree.outputTitle') }}
           </text>
           <text class="plan-output__rows" :x="-outputWidth / 2 + 15" :y="-outputHeight / 2 + 52">
-            {{ formatRows(plan) }}
+            {{ compactRows(plan) }}
           </text>
           <template v-for="(item, index) in outputTimes" :key="item.label">
             <text class="plan-output__label" :x="-outputWidth / 2 + 15" :y="-outputHeight / 2 + 80 + index * 23">

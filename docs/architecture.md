@@ -8,7 +8,7 @@ EXPLAIN JSON → parser → PlanNode → heurísticas
                  D3 calcula a posição dos nós
 ```
 
-O Vue Router controla qual página está visível, o histórico de navegação, a posição da rolagem e o título da aba. `App.vue` mantém somente a estrutura compartilhada: cabeçalho, área da rota atual e diálogo do plano original.
+O Vue Router controla qual página está visível, o histórico de navegação, a posição da rolagem e o título da aba. `App.vue` reúne o cabeçalho compartilhado e a área da rota atual. Os botões de consulta do JSON e retorno à entrada ficam na barra da visualização do plano.
 
 ```text
 App.vue
@@ -18,7 +18,9 @@ App.vue
 └── RouterView
     ├── PlanInputView.vue
     │   └── PlanInput.vue
+    │       ├── PlanReference.vue
     │       ├── PlanJsonEditor.vue
+    │       │   └── JsonCode.vue
     │       └── RecentPlanList.vue
     ├── PlanAnalysisView.vue
     │   └── PlanAnalysis.vue
@@ -46,11 +48,15 @@ O histórico por hash permite abrir e atualizar essas URLs sem exigir que o serv
 
 `composables/usePlanSession.ts` mantém o JSON informado, o plano convertido e a mensagem de erro enquanto a aplicação está aberta. Isso permite navegar entre entrada e análise sem colocar esses dados na URL e sem atribuir ao `App.vue` a responsabilidade pelo parser.
 
-`PlanInput.vue` reúne o aviso de execução, o editor e o histórico. `PlanJsonEditor.vue` mantém a entrada, a numeração de linhas, o seletor de exemplos e o erro associado ao campo. Linhas longas usam rolagem horizontal; a numeração acompanha a rolagem vertical do textarea. `RecentPlanList.vue` lista os planos salvos e permite reabri-los. Carregar um exemplo preenche e focaliza o campo; a conversão começa ao acionar a análise.
+`PlanInput.vue` reúne o aviso de execução, a ajuda para gerar o JSON, o editor e o histórico. `PlanJsonEditor.vue` mantém a entrada, a numeração de linhas, o seletor de exemplos e os erros associados ao campo. Tanto a leitura local de um arquivo com `File.text()` quanto a escolha de exemplo preenchem e focalizam o editor. A análise começa pelo botão ou por Ctrl/⌘ + Enter.
+
+A área de texto nativa controla edição, seleção e rolagem. `JsonCode.vue` destaca chaves e valores em uma camada visual que acompanha os dois eixos da rolagem. A camada usa interpolação de texto e não interpreta HTML. Para entradas acima de 65.536 unidades UTF-16, o editor usa texto simples para limitar a quantidade de elementos no DOM. A numeração acompanha as linhas do campo. O parser recebe a entrada original.
+
+`PlanReference.vue` apresenta o SQL e o link para o guia ao abrir a ajuda “Como obter o JSON”. O botão de cópia usa a área de transferência do navegador. `RecentPlanList.vue` aparece abaixo do editor quando há planos salvos. A página Sobre usa os identificadores de `data/rules.ts` para exibir os critérios das heurísticas.
 
 `PlanInputView.vue` converte o JSON e abre a rota de análise somente depois de obter um `PlanNode` válido. A rota `#/analise` também possui uma guarda: quando nenhum plano foi carregado na sessão, o acesso direto volta para a entrada.
 
-O arquivo `styles.css` define a ordem da cascata. Os tokens dos temas escuro e claro e os estilos compartilhados do Element Plus ficam em `styles/base.css`; o tema claro redefine os mesmos tokens em `:root[data-theme="light"]`. `composables/useTheme.ts` guarda a escolha no `localStorage` e aplica o atributo `data-theme`, e um script em `index.html` aplica o tema salvo antes da primeira pintura. Os módulos de cada área vêm em seguida. O arquivo `styles/responsive.css` reúne os ajustes finais por tamanho de tela e preferência de movimento reduzido.
+A [direção visual](visual-direction.md) descreve a hierarquia das telas e a paleta do produto. O arquivo `styles.css` define a ordem da cascata. Os tokens dos temas escuro e claro e os estilos compartilhados do Element Plus ficam em `styles/base.css`; o tema claro redefine os mesmos tokens em `:root[data-theme="light"]`. `composables/useTheme.ts` guarda a escolha no `localStorage` e aplica o atributo `data-theme`, e um script em `index.html` aplica o tema salvo antes da primeira pintura. Os módulos de cada área vêm em seguida. O arquivo `styles/responsive.css` reúne os ajustes finais por tamanho de tela e preferência de movimento reduzido.
 
 O idioma fica em `i18n/index.ts`. Cada módulo em `i18n/messages/` reúne as traduções de uma área. O TypeScript verifica se as chaves em inglês correspondem às do português. A aplicação aceita `pt-BR` e `en`, usa a preferência persistida ou o idioma do navegador e atualiza o atributo `lang`, os metadados e os formatos de número e data. As URLs e os slugs permanecem estáveis nos dois idiomas.
 
@@ -72,7 +78,7 @@ Os nós começam compactos, com operador, relação ou tipo de junção, linhas 
 
 O nó expandido usa até 420 px de largura, conforme o espaço disponível, e tem altura medida por `ResizeObserver`. Cada coluna da árvore reserva a largura do maior nó daquele nível, e a separação vertical considera as alturas medidas. As conexões usam as bordas reais dos nós. Atualizações de altura preservam a posição do operador selecionado; abas, seleção de texto e rolagem no conteúdo não acionam expansão nem pan/zoom. A expansão transfere o foco ao cabeçalho; recolher devolve o foco ao card compacto. Conteúdo extenso também pode ser rolado por toque. As linhas e os tempos médios, os custos e os buffers seguem a [documentação do PostgreSQL 17](https://www.postgresql.org/docs/17/using-explain.html).
 
-O SVG mantém uma transformação de viewport independente do layout. A roda do mouse e os botões de aumentar e diminuir controlam o zoom, e o arraste do fundo move a árvore. O ajuste à tela, pelo botão ou por duplo clique no fundo, reenquadra a árvore como na abertura, com uma escala mínima legível. O zoom altera somente a transformação geométrica: o conteúdo dos nós não é trocado nem ocultado de acordo com a escala. Ao expandir um nó, sua posição na tela é preservada em vez de reenquadrar toda a árvore.
+O SVG mantém uma transformação de viewport independente do layout. A roda do mouse e os botões de aumentar e diminuir controlam o zoom, e o arraste do fundo move a árvore. O ajuste à tela, pelo botão ou por duplo clique no fundo, reenquadra a árvore como na abertura, com uma escala mínima legível. O zoom altera somente a transformação geométrica: o conteúdo dos nós não é trocado nem ocultado de acordo com a escala. A mudança de largura da janela também reenquadra a árvore. A expansão de um nó preserva sua posição.
 
 Quando um nó é selecionado, `PlanTree.vue` o envia para `PlanAnalysis.vue`. O Vue atualiza o destaque e reúne os pontos de atenção correspondentes, quando houver, sem recalcular o parser. O nó compacto com achados recebe uma faixa lateral e um ícone de atenção em laranja; o nó expandido mostra a quantidade de achados. À esquerda, o painel alterna entre a lista geral e o detalhe; quando um nó possui vários achados, seus títulos e métricas permanecem disponíveis acima do detalhe para alternar entre eles sem mover a câmera. Interagir novamente com o mesmo nó preserva o achado selecionado. Selecionar outro nó com achados reabre o painel caso esteja recolhido. Cada resumo usa uma métrica calculada pela própria regra, sem criar pontuações artificiais. O detalhe mostra as medições que a regra avaliou. Quando o operador não foi executado, interpretação, próximo passo e validação dão lugar a um aviso, porque Actual Rows não permite avaliar a estimativa. O painel pode ser recolhido sem alterar a câmera da árvore, e o plano original pode ser consultado em um diálogo sem perder a análise.
 
@@ -84,15 +90,15 @@ Uma regra não afirma que determinada alteração resolverá o problema. O conte
 
 ## Conteúdos
 
-`content/learningContent.ts` concentra as versões em português e inglês dos materiais introdutórios e suas referências. `LearningIndex.vue` apresenta o índice, enquanto `LearningArticle.vue` é a estrutura reutilizada por cada conteúdo. O mesmo `slug` identifica o artigo nos dois idiomas; valores inexistentes voltam ao índice.
+`content/learningContent.ts` concentra as versões em português e inglês dos materiais introdutórios e suas referências. `LearningIndex.vue` apresenta o índice de guias. `LearningArticle.vue` monta o sumário de cada artigo com os identificadores das seções e usa o Vue Router para navegar até elas. O mesmo `slug` identifica o artigo nos dois idiomas; valores inexistentes voltam ao índice.
 
-`content/glossaryContent.ts` mantém os identificadores estáveis, categorias, termos, aliases e definições bilíngues do glossário. `Glossary.vue` resolve a busca localmente e organiza os termos por categoria. Heurísticas podem apontar para um identificador do glossário sem duplicar sua definição.
+`content/glossaryContent.ts` mantém os identificadores estáveis, termos, aliases e definições bilíngues do glossário. `Glossary.vue` é carregado sob demanda pela rota do glossário. A busca local filtra a lista, que é ordenada pelo nome dos termos no idioma ativo. Heurísticas podem apontar para um identificador do glossário sem duplicar sua definição.
 
 ## Informações e feedback
 
 `ProjectInfo.vue` documenta o propósito do pgPlanDoctor e a validação das heurísticas. Os scripts, planos e medições continuam na documentação própria do benchmark.
 
-O feedback é coletado em um [Google Forms externo](https://docs.google.com/forms/d/e/1FAIpQLSeXqZDfLya7yDvoR3p8gYea43z7M2ohOUgiCvCSDI2hL43VxA/viewform). A aplicação não recebe nem armazena as respostas. A documentação completa do benchmark está no repositório [pgPlanDoctor-benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark). As variáveis opcionais `VITE_FEEDBACK_FORM_URL` e `VITE_BENCHMARK_GITHUB_URL` permitem substituir esses endereços; quando ausentes ou vazias, a aplicação usa os links padrão.
+O feedback é coletado em um [Google Forms externo](https://docs.google.com/forms/d/e/1FAIpQLSeXqZDfLya7yDvoR3p8gYea43z7M2ohOUgiCvCSDI2hL43VxA/viewform). A aplicação não recebe nem armazena as respostas. A documentação completa do benchmark está no repositório [pgPlanDoctor-benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark). Em `projectLinks.ts`, as variáveis opcionais `VITE_FEEDBACK_FORM_URL` e `VITE_BENCHMARK_GITHUB_URL` permitem substituir esses endereços; quando ausentes ou vazias, a aplicação usa os links padrão.
 
 ## Limites atuais
 

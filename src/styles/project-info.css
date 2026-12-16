@@ -2,7 +2,7 @@
 
 .project-info {
   min-height: calc(100dvh - var(--header-height));
-  padding: 42px 0 72px;
+  padding: 24px 0 64px;
   background: var(--page);
 }
 
@@ -40,7 +40,7 @@
 }
 
 .project-info__document > section {
-  padding: 34px 0;
+  padding: 22px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -80,14 +80,20 @@
 }
 
 .project-info__technical-list {
-  display: grid;
-  max-width: 880px;
-  margin: 22px 0;
-  gap: 18px;
+  max-width: 960px;
+  margin: 16px 0;
+  border-block: 1px solid var(--border);
 }
 
 .project-info__technical-list > div {
-  padding: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.project-info__technical-list > div + div {
+  border-top: 1px solid var(--border);
 }
 
 .project-info__technical-list h3 {
@@ -98,7 +104,7 @@
 }
 
 .project-info__technical-list p {
-  margin: 7px 0 0;
+  margin: 0;
   color: var(--ink-muted);
   font-size: 14px;
   line-height: 1.65;
@@ -106,9 +112,9 @@
 
 .validation-table {
   overflow-x: auto;
-  margin-top: 28px;
+  margin-top: 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
   background: var(--surface);
 }
 
@@ -118,8 +124,8 @@
   text-align: left;
 }
 
-.validation-table table {
-  min-width: 1180px;
+.validation-table td strong {
+  display: none;
 }
 
 .validation-table th,
@@ -151,13 +157,13 @@
 }
 
 .validation-table td:nth-child(2) {
-  width: 220px;
+  width: 18%;
   color: var(--ink);
   font-weight: 600;
 }
 
 .validation-table td:nth-child(3) {
-  width: 500px;
+  width: 40%;
 }
 
 .validation-table code {

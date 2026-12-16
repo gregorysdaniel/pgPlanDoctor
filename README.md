@@ -1,59 +1,48 @@
 # pgPlanDoctor
 
-O pgPlanDoctor é uma ferramenta web gratuita para visualizar e interpretar planos de execução do PostgreSQL. O projeto é voltado a estudantes e desenvolvedores iniciantes que querem entender como uma consulta é executada e investigar possíveis problemas de desempenho.
+Visualizador de planos de execução do PostgreSQL. A aplicação lê a saída JSON de `EXPLAIN ANALYZE`, exibe o fluxo de linhas entre operadores e destaca diferenças entre estimativas e medições. O processamento ocorre no navegador, sem conexão com o banco ou envio do plano a um servidor.
 
-**[Acessar o pgPlanDoctor](https://gregorysdaniel.github.io/pgPlanDoctor/)**
+**[Analisar um plano](https://gregorysdaniel.github.io/pgPlanDoctor/)** · [Guias](https://gregorysdaniel.github.io/pgPlanDoctor/#/aprender) · [Glossário](https://gregorysdaniel.github.io/pgPlanDoctor/#/aprender/glossario) · [Regras de análise](https://gregorysdaniel.github.io/pgPlanDoctor/#/sobre)
 
-## Sobre o projeto
+## Gerar e carregar um plano
 
-Um plano de execução mostra as operações escolhidas pelo PostgreSQL para executar uma consulta, como leituras de tabelas, uso de índices, ordenações e junções. Interpretar essas operações e suas métricas pode ser difícil para quem está começando.
+Para explorar a interface sem acessar um banco, escolha **Carregar exemplo** e depois **Analisar plano**. Para analisar uma consulta própria, abra **Como obter o JSON** e copie o comando. Substitua o `SELECT` abaixo pela consulta que deseja medir e execute o comando no PostgreSQL.
 
-A proposta do pgPlanDoctor é reunir o plano em uma árvore interativa, explicações dos termos e dicas ligadas às informações observadas. Assim, é possível acompanhar o fluxo dos dados, comparar estimativas com resultados reais e consultar o que vale investigar em cada ponto de atenção.
-
-## Recursos disponíveis
-
-- **Árvore interativa:** expanda as operações, consulte seus detalhes e use os controles de zoom e arraste para percorrer o plano.
-- **Métricas por operação:** compare linhas estimadas e observadas, tempos, número de execuções e, quando disponíveis, condições e buffers.
-- **Seis heurísticas:** encontre pontos de atenção relacionados a estimativas de linhas, filtragem, índices, ordenação e trabalho repetido em junções.
-- **Explicações e dicas:** consulte a informação observada, sua interpretação, uma sugestão e a orientação para conferir o resultado.
-- **Exemplos e histórico:** experimente os planos disponíveis e reabra as dez últimas análises salvas no navegador.
-- **Materiais de apoio:** acesse artigos e um glossário pesquisável, com interface e conteúdos em português e inglês.
-
-## Como usar
-
-1. [Abra a aplicação](https://gregorysdaniel.github.io/pgPlanDoctor/) e selecione um dos exemplos ou informe o JSON de um plano próprio.
-2. Acione a análise para abrir a árvore de execução.
-3. Expanda as operações para consultar suas métricas e selecione os pontos de atenção para ler as dicas.
-4. Consulte as explicações e os [materiais de apoio](https://gregorysdaniel.github.io/pgPlanDoctor/#/aprender) durante a análise.
-
-Para obter um plano próprio, execute no PostgreSQL um comando como o exemplo abaixo, substituindo o `SELECT` pela consulta que deseja analisar:
+**Atenção** — A opção `ANALYZE` executa a instrução. Revise comandos que alteram dados antes de gerar o plano.
 
 ```sql
-EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
-SELECT * FROM sua_tabela WHERE id = 1;
+EXPLAIN (ANALYZE, FORMAT JSON)
+SELECT * FROM orders WHERE customer_id = 42;
 ```
 
-A opção `ANALYZE` executa a consulta para coletar as métricas. Copie a saída JSON e informe esse conteúdo na aplicação.
+1. Cole a saída JSON no editor ou use **Importar JSON** para abrir um arquivo local.
+2. Clique em **Analisar plano** ou pressione `Ctrl + Enter` no editor (`⌘ + Enter` no macOS).
+3. Percorra a árvore da esquerda para a direita. Clique em um operador ou use Enter ou Espaço para consultar linhas, tempos, loops e custos. As abas de condições, buffers e saída aparecem conforme os campos disponíveis.
+4. Selecione um ponto de atenção para centralizar o operador e consultar as medições, a interpretação, a ação sugerida e a forma de validação.
 
-## Processamento e histórico
+O editor aceita um array com um documento, um objeto com a propriedade `Plan` ou o operador raiz. Cada operador precisa de `Node Type`, `Plan Rows`, `Actual Rows`, `Actual Loops` e `Actual Total Time`. A opção `BUFFERS` é facultativa. Consulte a [referência do EXPLAIN no PostgreSQL 17](https://www.postgresql.org/docs/17/sql-explain.html).
 
-O plano é analisado no próprio navegador, sem envio do JSON a um servidor e sem conexão da ferramenta com o banco de dados. O usuário gera o plano no PostgreSQL e escolhe o que investigar a partir da análise.
+## Interpretar a árvore
 
-O histórico também fica no navegador utilizado. As dez últimas análises podem ser reabertas enquanto esses dados locais estiverem disponíveis; limpar os dados do site remove o histórico.
+As setas indicam o caminho das linhas até o resultado. Cada operador mostra linhas e tempo acumulados. A barra compara seu tempo inclusivo com o da raiz. Como o tempo de um operador pode incluir trabalho dos filhos, somar os tempos de todos os nós pode contar o mesmo trabalho mais de uma vez.
+
+Use a roda do mouse ou os botões de zoom para mudar a escala, arraste o fundo para mover a árvore e use **Ajustar à tela** para voltar ao enquadramento inicial. O card **Resultado** mostra o total de linhas e os tempos de execução e planejamento quando informados no plano.
+
+## Histórico e privacidade
+
+O navegador mantém até dez planos recentes no `localStorage`. Analisar novamente o mesmo JSON atualiza sua posição. O histórico pode conter nomes de tabelas, filtros e valores presentes nas expressões. Em uma máquina compartilhada, limpe os dados do site para remover os planos salvos. **Limpar** no editor apaga apenas a entrada atual.
 
 ## Heurísticas e benchmark
 
-As heurísticas relacionam as informações do plano a situações que merecem investigação. Cada dica apresenta o motivo de seu acionamento e uma orientação para comparar o efeito de uma possível alteração no banco.
+As regras R01 a R06 sinalizam divergências de cardinalidade, filtros com alto descarte, ordenação antes de um limite e trabalho repetido em junções. Um operador pode acionar várias regras. Para verificar uma hipótese, compare a mesma consulta antes e depois da mudança em condições equivalentes.
 
-As sugestões são estudadas em cenários controlados, comparando consultas antes e depois de alterações como a criação de índices ou a atualização de estatísticas. O programa de benchmark é separado da aplicação web.
-
-Os cenários, scripts, planos e medições estão no repositório **[pgPlanDoctor-benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark)**.
+A página [Sobre](https://gregorysdaniel.github.io/pgPlanDoctor/#/sobre) reúne os limiares e a comparação de cada regra. Os scripts, planos e medições estão no repositório [pgPlanDoctor-benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark).
 
 ## Desenvolvimento e documentação
 
 O projeto foi desenvolvido como parte do Trabalho de Conclusão de Curso em Engenharia de Computação da Universidade do Vale do Itajaí (UNIVALI).
 
-A aplicação utiliza Vue 3 e TypeScript, com D3 para posicionar os nós da árvore e Element Plus nos componentes da interface. O funcionamento dos componentes, do processamento e do histórico está descrito na [documentação de arquitetura](docs/architecture.md).
+A aplicação utiliza Vue 3 e TypeScript, com D3 para posicionar os nós da árvore e Element Plus nos componentes da interface. O funcionamento dos componentes, do processamento e do histórico está descrito na [documentação de arquitetura](docs/architecture.md). A [direção visual](docs/visual-direction.md) explica a organização da interface e o uso das cores.
 
 Para relatar dificuldades ou sugerir melhorias, utilize o [formulário de feedback](https://docs.google.com/forms/d/e/1FAIpQLSeXqZDfLya7yDvoR3p8gYea43z7M2ohOUgiCvCSDI2hL43VxA/viewform).
 

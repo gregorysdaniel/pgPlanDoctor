@@ -23,38 +23,19 @@
   }
 }
 
-@media (min-width: 1025px) and (max-height: 800px) {
-  .input-workspace {
-    padding-block: 20px;
-  }
-
-  .input-workspace__header {
-    margin-bottom: 16px;
-  }
-
-  .input-workspace__header h1 {
-    font-size: var(--text-page-title);
-  }
-
-}
-
 @media (max-width: 1240px) {
   .pg-plan-doctor {
     --page-container: calc(100% - 40px);
-  }
-
-  .app-header__inner {
-    gap: 20px;
+    --panel-padding: 14px;
   }
 
   .analysis-workspace {
-    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-columns: 328px minmax(0, 1fr);
   }
 
   .analysis-workspace--tools-collapsed {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 @media (max-width: 1024px) {
@@ -78,157 +59,162 @@
     border-top: 1px solid var(--border);
   }
 
-}
-
-@media (max-width: 760px) {
-  .pg-plan-doctor {
-    --page-container: calc(100% - 32px);
-    --header-height: 104px;
-  }
-
   .app-header__inner {
-    min-height: auto;
-    padding: 5px 0;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 10px;
+    gap: 22px;
   }
 
   .app-header__nav {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--border);
-    gap: 18px;
+    gap: 16px;
   }
+}
 
-  .header-nav__link {
-    min-height: 34px;
-    font-size: 13px;
-  }
-
+@media (max-width: 900px) {
   .app-header__actions {
-    grid-row: 1;
-    grid-column: 2;
-    gap: 6px;
+    gap: 3px;
   }
 
-  .app-header__actions .el-button {
-    width: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding-inline: 0;
-    font-size: 0;
+  .input-recents__list button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px 12px;
   }
 
-  .brand__symbol {
-    width: 24px;
-    height: 24px;
-    flex-basis: 24px;
+  .input-recents__list strong {
+    grid-column: 1 / 3;
   }
 
-  .brand__name {
-    overflow: hidden;
-    font-size: 16px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .input-recents__list time {
+    grid-area: 2 / 2;
+  }
+
+  .input-recents__list svg {
+    grid-area: 1 / 3 / 4;
+  }
+}
+
+@media (max-width: 800px) {
+  .pg-plan-doctor {
+    --header-height: 97px;
+    --page-container: calc(100% - 28px);
+    --panel-gap: 12px;
+    --panel-padding: 12px;
+  }
+
+  .app-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) 44px;
+    gap: 0;
   }
 
   .brand {
-    min-width: 0;
+    font-size: 17px;
+    min-height: 44px;
+    gap: 5px;
+    justify-self: start;
   }
 
-  .language-menu-button {
-    min-width: 36px;
+  .app-header__nav {
+    grid-area: 2 / 1 / 3 / 3;
+    gap: 24px;
+    box-shadow: inset 0 1px var(--border);
+  }
+
+  .header-nav__link {
+    min-width: 44px;
     justify-content: center;
-    padding-inline: 8px;
   }
 
-  .language-menu-button > svg:first-child,
-  .language-menu-button__chevron {
-    display: none;
+  .app-header__actions {
+    gap: 0;
   }
 
-  .input-workspace {
-    padding: 24px 0 36px;
-  }
-
-  .input-workspace__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 16px;
-  }
-
-  .input-workspace__header h1 {
-    font-size: var(--text-page-title);
-  }
-
-  .input-workspace__help {
+  .language-menu-button,
+  .theme-button,
+  .copy-sql,
+  .plan-editor button:not(.el-button) {
+    min-width: 44px;
     min-height: 44px;
   }
 
   .pg-plan-doctor .el-button,
   .el-dropdown-menu__item,
-  .language-menu-button,
-  .plan-example-button,
-  .header-nav__link {
+  .input-help,
+  .plan-reference a {
     min-height: 44px;
   }
 
-  .app-header__actions .el-button,
-  .language-menu-button {
-    min-width: 44px;
+  .plan-reference a {
+    display: inline-flex;
+    align-items: center;
   }
 
-  .theme-button {
-    width: 44px;
-    height: 44px;
+  .input-workspace {
+    padding: 12px 0 24px;
+  }
+
+  .input-workspace__header {
+    gap: 0 10px;
+    margin-bottom: 6px;
+  }
+
+  .plan-editor__tools {
+    gap: 4px;
   }
 
   .plan-editor__header {
-    min-height: 52px;
-    padding: 4px 10px;
-    gap: 8px;
-  }
-
-  .plan-editor__header .plan-example-button {
-    gap: 5px;
-    padding-inline: 8px;
-    font-size: 12px;
-  }
-
-  .plan-editor__actions .el-button {
-    min-width: 150px;
-    margin: 0;
+    padding: 4px 6px 4px var(--panel-padding);
+    gap: 4px;
   }
 
   .code-editor {
-    height: clamp(240px, calc(100dvh - 530px), 420px);
-    grid-template-columns: 38px minmax(0, 1fr);
+    --gutter: 46px;
+    height: clamp(260px, calc(100dvh - 474px), 440px);
   }
 
+  .code-editor__mirror pre,
   .code-editor__textarea {
-    padding-inline: 12px;
     font-size: 16px;
   }
+}
 
-  .input-recents__list li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 12px;
+@media (max-width: 540px) {
+  .app-header__nav {
+    justify-content: space-between;
+    gap: 0;
   }
 
+  .language-menu-button svg,
+  .plan-import span {
+    display: none;
+  }
+
+  .plan-editor__actions {
+    justify-content: flex-end;
+    padding: 8px;
+    flex-wrap: wrap;
+  }
+
+  .plan-editor__actions p {
+    flex-basis: 100%;
+  }
+
+  .input-recents__list button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: var(--text-label);
+  }
+
+  .input-recents__list strong,
   .input-recents__list time {
     grid-column: 1;
+    text-align: left;
   }
 
-  .input-recents__list .el-button {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .input-recents__list svg {
+    grid-area: 1 / 2 / 5;
   }
+}
 
-  .input-recents h2 {
-    font-size: 18px;
-  }
-
+@media (max-width: 760px) {
   .graph-pane {
     grid-template-rows: auto clamp(338px, 40dvh, 380px);
   }
@@ -242,9 +228,22 @@
     font-size: var(--text-label);
   }
 
-  .analysis-tools-toggle + h1 {
+  .graph-pane__icon,
+  .graph-pane__count {
+    display: none;
+  }
+
+  .analysis-tools-toggle ~ h1 {
     position: absolute;
     clip-path: inset(50%);
+  }
+
+  .plan-tree-toolbar button,
+  .analysis-tools-toggle,
+  .analysis-tools__close,
+  .graph-pane__actions .el-button {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .plan-tree-toolbar button,
@@ -265,12 +264,13 @@
   }
 
   .plan-node-inspector__tabs button {
-    min-height: 47px;
+    min-height: 49px;
     padding-inline: 6px;
   }
 
-  .plan-node-inspector__toggle {
-    min-height: 47px;
+  .plan-node-inspector__toggle,
+  .plan-node-inspector__learning-link {
+    min-height: 49px;
   }
 
   .analysis-tip-detail {
@@ -281,109 +281,44 @@
     font-size: 19px;
   }
 
-
-  .learning-index {
-    padding: 38px 0 58px;
-  }
-
-  .learning-index__header {
-    padding-bottom: 30px;
-  }
-
-  .learning-index__title {
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .learning-index h1 {
-    font-size: var(--text-page-title);
-  }
-
-  .learning-index__title p {
-    font-size: var(--text-page-lead);
-  }
-
-  .learning-path {
-    padding-top: 34px;
-  }
-
-  .learning-path li a {
-    min-height: 0;
-    padding: 18px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-
-  .learning-path__article-icon {
-    display: none;
-  }
-
-  .learning-path__copy strong {
-    font-size: 16px;
-  }
-
-  .learning-path__copy > span {
-    font-size: 13px;
-  }
-
-  .learning-glossary {
-    padding: 18px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-
-  .learning-glossary__icon {
-    display: none;
-  }
-
-  .learning-glossary h2 {
-    font-size: 16px;
-  }
-
-  .learning-glossary p {
-    font-size: 13px;
-  }
-
-  .learning-glossary > a {
-    font-size: 0;
-  }
-
-  .learning-glossary > a svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .learning-article {
-    padding: 18px 0 58px;
+  .learning-index,
+  .learning-article,
+  .glossary-page,
+  .project-info {
+    padding-block: 20px 40px;
   }
 
   .learning-article__layout {
-    padding-top: 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .learning-article__header h1 {
-    font-size: var(--text-page-title);
+  .reference-index {
+    position: static;
   }
 
-  .learning-article__header p {
-    font-size: var(--text-page-lead);
+  .learning-article__layout .reference-index {
+    display: none;
   }
 
-  .learning-toc ul {
-    grid-template-columns: 1fr;
+  .glossary-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .learning-section {
-    padding: 34px 0;
+  .glossary-search {
+    width: 100%;
   }
 
-  .learning-section h2,
-  .learning-references h2 {
-    font-size: var(--text-section-title);
+  .glossary-list article {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .learning-section > p {
-    font-size: var(--text-body);
+  .glossary-search input {
+    font-size: 16px;
+  }
+
+  .learning-breadcrumb a {
+    min-height: 44px;
   }
 
   .learning-pagination {
@@ -397,63 +332,52 @@
   .learning-pagination__next {
     border-left: 0 !important;
   }
+}
 
-  .glossary-page {
-    padding: 18px 0 58px;
+@media (max-width: 900px) {
+  .project-info__technical-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 
-  .glossary-header {
-    padding: 12px 0 28px;
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 12px;
+  .validation-table thead {
+    position: absolute;
+    clip-path: inset(50%);
   }
 
-  .glossary-header__icon {
-    width: 28px;
-    height: 36px;
+  .validation-table tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    padding: var(--panel-padding);
+    border-bottom: 1px solid var(--border);
   }
 
-  .glossary-header h1 {
-    font-size: var(--text-page-title);
+  .validation-table tr td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: 0;
   }
 
-  .glossary-header p {
-    font-size: var(--text-page-lead);
+  .validation-table td:nth-child(n+3) {
+    grid-column: 1 / -1;
   }
 
-  .glossary-tools {
-    padding-top: 26px;
-    padding-bottom: 32px;
+  .validation-table td strong {
+    display: block;
+    font-size: var(--text-label);
+    color: var(--ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .code-editor__mirror {
+    display: none;
   }
 
-  .glossary-list {
-    grid-template-columns: 1fr;
+  .code-editor__mirror + textarea {
+    color: var(--ink);
   }
-
-  .glossary-list article {
-    padding: 19px 2px;
-  }
-
-  .project-info {
-    padding: 36px 0 56px;
-  }
-
-  .project-info__header {
-    padding-bottom: 20px;
-  }
-
-  .project-info__header h1 {
-    font-size: var(--text-page-title);
-  }
-
-  .project-info__header p {
-    font-size: var(--text-page-lead);
-  }
-
-  .project-info__document > section {
-    padding: 30px 0;
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -466,24 +390,33 @@
   }
 }
 
+@media (max-width: 640px) {
+  .graph-pane__actions {
+    gap: 0;
+  }
+
+  .graph-pane__actions .el-button {
+    padding-inline: 0;
+  }
+
+  .graph-pane__actions .el-button > span > span {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .plan-tree-toolbar__zoom {
+    display: none;
+  }
+}
+
 @media (max-width: 365px) {
-  .pg-plan-doctor:has(.analysis-screen) .brand__name {
-    font-size: 14px;
+  .header-nav__link {
+    font-size: var(--text-label);
   }
 
-  .pg-plan-doctor:has(.analysis-screen) .app-header__actions {
-    gap: 2px;
-  }
-
-  .graph-pane__header {
-    flex-wrap: wrap;
-  }
-
-  .graph-pane__title-row h1 {
-    padding-top: 8px;
-  }
-
-  .plan-tree-toolbar {
-    margin-left: auto;
+  .plan-editor button.plan-example-button {
+    padding-inline: 6px;
+    font-size: var(--text-label);
   }
 }

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { ruleIds } from '../data/rules'
+import { benchmarkGithubUrl, feedbackFormUrl } from '../projectLinks'
 import { useI18n } from '../i18n'
 
 interface HeuristicValidation {
@@ -15,10 +17,6 @@ interface TechnicalStep {
   description: string
 }
 
-const feedbackFormUrl = import.meta.env.VITE_FEEDBACK_FORM_URL
-  || 'https://docs.google.com/forms/d/e/1FAIpQLSeXqZDfLya7yDvoR3p8gYea43z7M2ohOUgiCvCSDI2hL43VxA/viewform'
-const benchmarkGithubUrl = import.meta.env.VITE_BENCHMARK_GITHUB_URL
-  || 'https://github.com/gregorysdaniel/pgPlanDoctor-benchmark'
 const { t } = useI18n()
 const route = useRoute()
 
@@ -37,44 +35,15 @@ const technicalSteps = computed<TechnicalStep[]>(() => [
   },
 ])
 
-const heuristicValidations = computed<HeuristicValidation[]>(() => [
-  {
-    id: 'R01',
-    heuristic: t('about.r01.name'),
-    activation: t('about.r01.activation'),
-    comparison: t('about.r01.comparison'),
-  },
-  {
-    id: 'R02',
-    heuristic: t('about.r02.name'),
-    activation: t('about.r02.activation'),
-    comparison: t('about.r02.comparison'),
-  },
-  {
-    id: 'R03',
-    heuristic: t('about.r03.name'),
-    activation: t('about.r03.activation'),
-    comparison: t('about.r03.comparison'),
-  },
-  {
-    id: 'R04',
-    heuristic: t('about.r04.name'),
-    activation: t('about.r04.activation'),
-    comparison: t('about.r04.comparison'),
-  },
-  {
-    id: 'R05',
-    heuristic: t('about.r05.name'),
-    activation: t('about.r05.activation'),
-    comparison: t('about.r05.comparison'),
-  },
-  {
-    id: 'R06',
-    heuristic: t('about.r06.name'),
-    activation: t('about.r06.activation'),
-    comparison: t('about.r06.comparison'),
-  },
-])
+const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(id => {
+  const key = `about.${id.toLowerCase()}`
+  return {
+    id,
+    heuristic: t(`${key}.name`),
+    activation: t(`${key}.activation`),
+    comparison: t(`${key}.comparison`),
+  }
+}))
 </script>
 
 <template>
@@ -91,7 +60,7 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => [
         </p>
       </header>
 
-      <section>
+      <section id="processing">
         <h2>{{ t('about.howTitle') }}</h2>
         <p>{{ t('about.howText') }}</p>
 
@@ -128,8 +97,8 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => [
               >
                 <td><code>{{ item.id }}</code></td>
                 <td>{{ item.heuristic }}</td>
-                <td>{{ item.activation }}</td>
-                <td>{{ item.comparison }}</td>
+                <td><strong>{{ t('about.activation') }}</strong>{{ item.activation }}</td>
+                <td><strong>{{ t('about.comparison') }}</strong>{{ item.comparison }}</td>
               </tr>
             </tbody>
           </table>

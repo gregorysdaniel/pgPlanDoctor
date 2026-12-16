@@ -9,7 +9,7 @@
 .analysis-workspace {
   display: grid;
   grid-template-areas: "tools graph";
-  grid-template-columns: clamp(390px, 31vw, 460px) minmax(0, 1fr);
+  grid-template-columns: clamp(328px, 26vw, 400px) minmax(0, 1fr);
 }
 
 .analysis-workspace--tools-collapsed {
@@ -28,6 +28,7 @@
 
 .graph-pane__header,
 .graph-pane__title-row,
+.graph-pane__actions,
 .analysis-tools-toggle {
   display: flex;
   align-items: center;
@@ -41,6 +42,17 @@
   border-bottom: 1px solid var(--border);
   background: var(--graph-toolbar);
   color: var(--ink-muted);
+}
+
+.graph-pane__actions {
+  margin-left: auto;
+}
+
+.graph-pane__actions .el-button {
+  min-height: 34px;
+  margin: 0;
+  padding-inline: 10px;
+  font-size: var(--text-small);
 }
 
 .graph-pane__title-row h1 {
@@ -61,4 +73,19 @@
 
 .analysis-tools-toggle:hover {
   background: var(--surface-subtle);
+}
+
+.graph-pane__icon {
+  color: var(--primary);
+}
+
+.graph-pane__count,
+.analysis-tips__count {
+  min-width: 22px;
+  padding: 2px 6px;
+  text-align: center;
+  font: var(--weight-control) var(--text-label) var(--font-code);
+  border-radius: var(--control-radius);
+  background: var(--primary-soft);
+  color: var(--primary);
 }

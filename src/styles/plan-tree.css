@@ -26,6 +26,13 @@
   align-items: center;
 }
 
+.plan-tree-toolbar__zoom {
+  min-width: 44px;
+  color: var(--ink);
+  font: var(--text-label) var(--font-code);
+  text-align: center;
+}
+
 .plan-tree-toolbar button {
   display: inline-flex;
   width: 38px;
@@ -108,7 +115,8 @@
 
 .plan-node__title {
   fill: var(--ink);
-  font-size: 16px;
+  font-family: var(--font-code);
+  font-size: 15px;
   font-weight: var(--weight-title);
 }
 
@@ -452,7 +460,7 @@
 }
 
 .plan-output__surface {
-  fill: transparent;
+  fill: var(--surface);
   stroke: var(--border-strong);
   stroke-dasharray: 4 3;
 }
