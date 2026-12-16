@@ -237,7 +237,6 @@
     font-size: var(--text-label);
   }
 
-  .graph-pane__icon,
   .graph-pane__count {
     display: none;
   }
@@ -286,7 +285,7 @@
     padding: 16px;
   }
 
-  .analysis-tip-detail > h2 {
+  .analysis-tip-detail__heading h2 {
     font-size: 19px;
   }
 

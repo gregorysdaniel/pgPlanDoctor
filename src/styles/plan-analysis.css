@@ -1,7 +1,7 @@
 /* Análise */
 
 .analysis-screen {
-  --el-border-radius-base: 4px;
+  --el-border-radius-base: var(--control-radius);
   --panel-heading: 46px;
   min-height: calc(100dvh - var(--header-height));
 }
@@ -38,9 +38,9 @@
 .graph-pane__header {
   min-height: var(--panel-heading);
   justify-content: space-between;
-  padding: 0 12px 0 20px;
+  padding-inline: var(--panel-padding);
   border-bottom: 1px solid var(--border);
-  background: var(--graph-toolbar);
+  background: var(--surface);
   color: var(--ink-muted);
 }
 
@@ -55,10 +55,14 @@
   font-size: var(--text-small);
 }
 
+.graph-pane__new-plan svg {
+  color: var(--primary);
+}
+
 .graph-pane__title-row h1 {
   margin: 0;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-component-title);
   line-height: 1.3;
 }
 
@@ -66,6 +70,7 @@
   min-height: 36px;
   padding: 0 6px;
   border: 0;
+  border-radius: var(--control-radius);
   color: var(--primary);
   background: transparent;
   cursor: pointer;
@@ -75,10 +80,6 @@
   background: var(--surface-subtle);
 }
 
-.graph-pane__icon {
-  color: var(--primary);
-}
-
 .graph-pane__count,
 .analysis-tips__count {
   min-width: 22px;
@@ -86,6 +87,6 @@
   text-align: center;
   font: var(--weight-control) var(--text-label) var(--font-code);
   border-radius: var(--control-radius);
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
 }

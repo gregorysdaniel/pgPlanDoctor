@@ -529,15 +529,6 @@ defineExpose({ focusNode })
             rx="4"
           />
           <title>{{ accessibleLabel(item.node.data) }}</title>
-          <rect
-            v-if="attentionCount(item.node.data) > 0"
-            class="plan-node__attention-rail"
-            :x="-widthOf(item.node.data) / 2"
-            :y="topOf(item.node.data)"
-            width="4"
-            :height="nodeHeight(item.node.data)"
-            rx="2"
-          />
 
           <template v-if="!expandedIds.has(item.node.data.id)">
             <PhWarningCircle
