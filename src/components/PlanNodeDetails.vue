@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { RouterLink } from 'vue-router'
 import { PhArrowSquareOut, PhCaretUp, PhWarningCircle } from '@phosphor-icons/vue'
 import type { PlanNode } from '../domain/plan'
-import { describePlanNode } from '../domain/planParser'
 import { useI18n } from '../i18n'
 
 const props = defineProps<{
@@ -38,15 +37,6 @@ function rows(value: number): string {
     count: integerFormatter.value.format(value),
   })
 }
-
-const description = computed(() => {
-  // As expressões completas ficam nas condições, sem duplicá-las na explicação.
-  if (props.node.type === 'Seq Scan') {
-    return t('node.seqScan', { relation: props.node.relation ?? t('node.unknownRelation') })
-  }
-  if (props.node.type === 'Sort') return t('node.sort')
-  return describePlanNode(props.node)
-})
 
 const metrics = computed(() => {
   const values = props.node.metrics
@@ -249,7 +239,6 @@ onBeforeUnmount(() => observer?.disconnect())
           <div v-if="node.indexName"><dt>{{ t('analysis.index') }}</dt><dd><code>{{ node.indexName }}</code></dd></div>
           <div v-if="node.joinType"><dt>{{ t('tree.joinType') }}</dt><dd><code>{{ node.joinType }}</code></dd></div>
         </dl>
-        <p class="plan-node-inspector__description">{{ description }}</p>
         <table class="plan-node-inspector__metrics">
           <caption>{{ t('tree.executionMetrics') }}</caption>
           <thead><tr><th scope="col">{{ t('tree.metric') }}</th><th scope="col">{{ t('tree.observed') }}</th><th scope="col">{{ t('tree.estimated') }}</th></tr></thead>
@@ -280,7 +269,6 @@ onBeforeUnmount(() => observer?.disconnect())
         <template v-if="planning.length">
           <h4>{{ t('analysis.planning') }}</h4>
           <dl class="plan-node-inspector__values"><div v-for="value in planning" :key="value.field"><dt :title="value.field">{{ value.label }}</dt><dd>{{ value.value }}</dd></div></dl>
-          <p v-if="node.metrics.startupCost !== undefined || node.metrics.totalCost !== undefined" class="plan-node-inspector__note">{{ t('tree.costNote') }}</p>
         </template>
 
       </template>
@@ -294,7 +282,6 @@ onBeforeUnmount(() => observer?.disconnect())
             <dd><code>{{ condition.value }}</code></dd>
           </div>
         </dl>
-        <p class="plan-node-inspector__note">{{ t('tree.conditionsNote') }}</p>
       </template>
 
       <template v-else-if="activeTab === 'buffers'">
@@ -302,13 +289,11 @@ onBeforeUnmount(() => observer?.disconnect())
           <caption>{{ t('tree.bufferCounts') }}</caption>
           <tbody><tr v-for="buffer in buffers" :key="buffer.field"><th scope="row" :title="buffer.field">{{ buffer.label }}</th><td>{{ integerFormatter.format(buffer.value) }}</td></tr></tbody>
         </table>
-        <p class="plan-node-inspector__note">{{ t('tree.buffersNote') }}</p>
       </template>
 
       <template v-else>
         <h4 class="plan-node-inspector__section-heading">{{ t('tree.outputFields') }}</h4>
         <ol class="plan-node-inspector__output"><li v-for="(field, index) in node.output" :key="index"><code>{{ field }}</code></li></ol>
-        <p class="plan-node-inspector__note">{{ t('tree.outputNote') }}</p>
       </template>
     </section>
   </article>

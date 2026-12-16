@@ -204,9 +204,7 @@
 .learning-article__layout {
   display: grid;
   padding-top: 22px;
-  grid-template-columns: minmax(0, 780px) minmax(220px, 280px);
-  justify-content: space-between;
-  gap: 80px;
+  grid-template-columns: minmax(0, 780px);
 }
 
 .learning-article__content {
@@ -464,42 +462,4 @@
 .learning-pagination strong {
   font-size: 13px;
   line-height: 1.4;
-}
-
-.learning-toc {
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  padding: 21px 0 21px 23px;
-  border-left: 1px solid var(--border);
-}
-
-.learning-toc h2 {
-  margin: 0 0 13px;
-  font-size: 14px;
-}
-
-.learning-toc ul {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.learning-toc button {
-  display: block;
-  width: 100%;
-  padding: 5px 0;
-  border: 0;
-  color: var(--ink-muted);
-  background: transparent;
-  font-size: 12px;
-  line-height: 1.45;
-  text-align: left;
-  cursor: pointer;
-}
-
-.learning-toc button:hover {
-  color: var(--primary);
 }

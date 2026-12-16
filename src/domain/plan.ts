@@ -37,7 +37,6 @@ export interface PlanNode {
   joinType?: string
   sortKeys?: string[]
   output?: string[]
-  description: string
   metrics: PlanMetrics
   children?: PlanNode[]
 }

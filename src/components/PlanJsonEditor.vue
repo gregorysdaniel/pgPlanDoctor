@@ -82,10 +82,7 @@ defineExpose({ focusInput })
           <template #dropdown>
             <ElDropdownMenu class="plan-example-menu">
               <ElDropdownItem v-for="example in examples" :key="example.id" :command="example.id">
-                <span class="plan-example-menu__copy">
-                  <strong>{{ example.title }}</strong>
-                  <small>{{ example.description }}</small>
-                </span>
+                {{ example.title }}
               </ElDropdownItem>
             </ElDropdownMenu>
           </template>

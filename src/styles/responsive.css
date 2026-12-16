@@ -78,23 +78,6 @@
     border-top: 1px solid var(--border);
   }
 
-  .learning-article__layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .learning-toc {
-    position: static;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--border);
-    border-left: 0;
-    grid-row: 1;
-  }
-
-  .learning-toc ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
 }
 
 @media (max-width: 760px) {
@@ -249,10 +232,6 @@
     padding: 0 4px 0 10px;
   }
 
-  .plan-tree-toolbar > span {
-    display: none;
-  }
-
   .graph-pane__title-row h1 {
     font-size: var(--text-label);
   }
@@ -260,10 +239,6 @@
   .analysis-tools-toggle + h1 {
     position: absolute;
     clip-path: inset(50%);
-  }
-
-  .plan-tree-toolbar output {
-    min-width: 40px;
   }
 
   .plan-tree-toolbar button,
