@@ -40,15 +40,11 @@
   line-height: 1.55;
 }
 
-.heuristic-learning-link {
-  display: block;
-  margin: -6px 0 17px;
-}
-
 /* Dicas da visualização */
 
 .analysis-tools {
   grid-area: tools;
+  scrollbar-width: thin;
   min-width: 0;
   background: var(--surface);
 }
@@ -58,21 +54,18 @@
   z-index: 2;
   top: 0;
   display: flex;
-  min-height: 52px;
+  min-height: var(--panel-heading);
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 18px;
+  padding: 0 14px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .analysis-tools__header h2 {
-  margin: 0;
-}
-
-.analysis-tools__header h2 {
-  font-size: 18px;
+  margin: 0 0 0 6px;
+  font-size: 14px;
   line-height: 1.3;
 }
 
@@ -124,20 +117,18 @@
 }
 
 .analysis-tip-detail {
-  padding: 20px 22px;
+  padding: 22px clamp(18px, 2vw, 32px);
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--border);
 }
 
-.analysis-tips__count {
-  min-width: 21px;
-  padding: 2px 6px;
-  border-radius: 10px;
+.analysis-tips__count,
+.rule-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: var(--attention);
-  background: var(--attention-soft);
-  font-family: var(--font-code);
-  font-size: 10px;
-  font-weight: 700;
-  text-align: center;
+  font: var(--weight-control) var(--text-small) var(--font-code);
 }
 
 .analysis-tips__empty {
@@ -160,7 +151,8 @@
   display: grid;
   width: 100%;
   gap: 7px;
-  padding: 16px 18px;
+  padding: 18px 22px;
+  overflow-wrap: anywhere;
   border: 0;
   border-bottom: 1px solid var(--border);
   color: var(--ink);
@@ -187,21 +179,18 @@
 }
 
 .analysis-tip-list__heading em {
-  flex: 0 0 auto;
-  padding: 2px 6px;
-  border-radius: 4px;
+  text-align: right;
   color: var(--attention);
-  background: var(--attention-soft);
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 700;
 }
 
 .analysis-tip-list__node {
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   font-family: var(--font-code);
-  font-size: 10px;
+  font-size: var(--text-label);
 }
 
 .analysis-tip-list p {
@@ -211,27 +200,24 @@
   line-height: 1.55;
 }
 
-.analysis-tip-detail {
-  border-left: 0;
-}
-
 .analysis-tip-detail__node {
-  margin: 0;
-  color: var(--ink-faint);
+  margin: 6px 0 0;
+  color: var(--ink-muted);
   font-family: var(--font-code);
-  font-size: 10px;
+  font-size: var(--text-label);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.analysis-tip-detail > h3 {
+.analysis-tip-detail > h2 {
   margin: 7px 0 0;
-  font-size: 18px;
+  letter-spacing: -0.02em;
+  font-size: 22px;
   line-height: 1.4;
 }
 
 .analysis-node-tips {
-  margin: 16px 0;
+  margin: 0 0 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
@@ -289,21 +275,22 @@
 }
 
 .analysis-node-tips__metric {
-  flex: 0 0 auto;
+  max-width: 42%;
+  text-align: right;
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .analysis-tip-structure {
   display: grid;
-  gap: 16px;
-  margin: 20px 0 0;
+  gap: 14px;
+  margin: 16px 0 0;
 }
 
 .analysis-tip-structure dt {
-  margin-bottom: 5px;
+  margin: 0 0 5px;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -321,8 +308,9 @@
 }
 
 .analysis-tip-detail__links {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin-top: 15px;
 }
 
@@ -343,9 +331,34 @@
   overflow: auto;
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--el-border-radius-base);
   color: var(--ink);
   background: var(--code-surface);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.tip-measurements {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 18px 0 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+}
+
+.tip-measurements dd {
+  position: relative;
+  margin: 5px 0 0;
+  color: var(--ink);
+  font: var(--weight-title) clamp(14px, 1.25vw, 18px) var(--font-code);
+}
+
+.tip-measurements dd span {
+  position: absolute;
+  right: calc(100% + 6px);
+  color: var(--ink-muted);
 }

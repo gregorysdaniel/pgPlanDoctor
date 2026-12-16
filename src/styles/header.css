@@ -10,7 +10,8 @@
 .app-header__inner {
   display: grid;
   width: var(--page-container);
-  min-height: var(--header-height);
+  /* A borda inferior completa a altura reservada em --header-height. */
+  min-height: calc(var(--header-height) - 1px);
   margin: 0 auto;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;

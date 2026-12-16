@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from '../i18n'
 
 interface HeuristicValidation {
@@ -19,6 +20,7 @@ const feedbackFormUrl = import.meta.env.VITE_FEEDBACK_FORM_URL
 const benchmarkGithubUrl = import.meta.env.VITE_BENCHMARK_GITHUB_URL
   || 'https://github.com/gregorysdaniel/pgPlanDoctor-benchmark'
 const { t } = useI18n()
+const route = useRoute()
 
 const technicalSteps = computed<TechnicalStep[]>(() => [
   {
@@ -122,7 +124,12 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => [
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in heuristicValidations" :key="item.id">
+              <tr
+                v-for="item in heuristicValidations"
+                :id="item.id"
+                :key="item.id"
+                :class="{ 'validation-table__selected': route.hash === '#' + item.id }"
+              >
                 <td><code>{{ item.id }}</code></td>
                 <td>{{ item.heuristic }}</td>
                 <td>{{ item.activation }}</td>

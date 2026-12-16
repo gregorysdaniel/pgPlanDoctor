@@ -4,24 +4,22 @@ import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy'
 import {
   PhArrowCounterClockwise,
   PhCornersOut,
-  PhMagnifyingGlassMinus,
-  PhMagnifyingGlassPlus,
+  PhMinus,
+  PhPlus,
   PhTextAa,
+  PhWarningCircle,
 } from '@phosphor-icons/vue'
 import type { PlanNode } from '../domain/plan'
 import PlanNodeDetails from './PlanNodeDetails.vue'
 import { useI18n } from '../i18n'
 
-const props = withDefaults(
-  defineProps<{
-    plan: PlanNode
-    selectedId: string
-    attentionCounts?: Record<string, number>
-  }>(),
-  {
-    attentionCounts: () => ({}),
-  },
-)
+const props = defineProps<{
+  plan: PlanNode
+  selectedId: string
+  attentionCounts: ReadonlyMap<string, number>
+  executionTimeMs?: number
+  planningTimeMs?: number
+}>()
 
 const emit = defineEmits<{
   select: [node: PlanNode]
@@ -40,16 +38,15 @@ const translateX = ref(0)
 const translateY = ref(0)
 const isPanning = ref(false)
 
-const nodeWidth = 232
-const expandedNodeWidth = 420
-const compactNodeHeight = 106
+const nodeWidth = 264
+const expandedNodeWidth = computed(() => Math.max(280, Math.min(420, viewportWidth.value - 28)))
+const compactNodeHeight = 122
 const expandedNodeHeight = 520
 const horizontalGap = 44
-const verticalGap = 18
+const verticalGap = 32
 const paddingX = 32
 const paddingY = 40
-const outputWidth = 192
-const outputHeight = 80
+const outputWidth = 200
 const outputGap = 44
 const minimumScale = 0.16
 const readableMinimumScale = 0.95
@@ -103,7 +100,7 @@ watch(
 )
 
 function attentionCount(node: PlanNode): number {
-  return props.attentionCounts[node.id] ?? 0
+  return props.attentionCounts.get(node.id) ?? 0
 }
 
 function nodeHeight(node: PlanNode): number {
@@ -113,7 +110,7 @@ function nodeHeight(node: PlanNode): number {
 }
 
 function widthOf(node: PlanNode): number {
-  return expandedIds.value.has(node.id) ? expandedNodeWidth : nodeWidth
+  return expandedIds.value.has(node.id) ? expandedNodeWidth.value : nodeWidth
 }
 
 const layout = computed(() => {
@@ -146,9 +143,6 @@ const layout = computed(() => {
   }
   const planWidth = nextColumnX + paddingX
   const height = maximumTreeY - minimumTreeY + paddingY * 2
-  const numberById = new Map(
-    positionedNodes.map((node, index) => [node.data.id, index + 1]),
-  )
 
   function point(node: HierarchyPointNode<PlanNode>) {
     return {
@@ -170,7 +164,6 @@ const layout = computed(() => {
     rootPoint,
     nodes: positionedNodes.map((node) => ({
       node,
-      number: numberById.get(node.data.id) ?? 0,
       ...point(node),
     })),
     links: positionedRoot.links().map((link) => ({
@@ -185,6 +178,16 @@ const viewportTransform = computed(
 )
 const zoomLabel = computed(() => `${Math.round(zoom.value * 100)}%`)
 const planTime = computed(() => accumulatedTime(props.plan))
+// Sem Execution Time, o tempo total seria o da raiz, que o próprio nó raiz já mostra.
+const outputTimes = computed(() => [
+  ...(props.executionTimeMs !== undefined
+    ? [{ label: t('analysis.execution'), value: formatTimeValue(props.executionTimeMs) }]
+    : []),
+  ...(props.planningTimeMs !== undefined
+    ? [{ label: t('analysis.planning'), value: formatTimeValue(props.planningTimeMs) }]
+    : []),
+])
+const outputHeight = computed(() => 76 + outputTimes.value.length * 23)
 
 function accumulatedTime(node: PlanNode): number {
   return node.metrics.totalTimeMs * node.metrics.loops
@@ -227,6 +230,10 @@ function formatRows(node: PlanNode): string {
   return t(rows === 1 ? 'analysis.rows.one' : 'analysis.rows.other', {
     count: rowFormatter.value.format(rows),
   })
+}
+
+function compactRows(node: PlanNode): string {
+  return node.metrics.loops === 0 ? t('analysis.notRun') : formatRows(node)
 }
 
 function subtitle(node: PlanNode): string {
@@ -322,7 +329,9 @@ function resizeExpanded(node: PlanNode, height: number): void {
 }
 
 function accessibleLabel(node: PlanNode): string {
-  const label = `${node.type}, ${subtitle(node)}, ${formatRows(node)}, ${formatTime(node)}`
+  const label = node.metrics.loops
+    ? `${node.type}, ${subtitle(node)}, ${formatRows(node)}, ${formatTime(node)}`
+    : `${node.type}, ${subtitle(node)}, ${t('analysis.notRun')}`
   const count = attentionCount(node)
   return count > 0
     ? `${label}, ${t(count === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count })}`
@@ -330,7 +339,8 @@ function accessibleLabel(node: PlanNode): string {
 }
 
 function outputAccessibleLabel(): string {
-  return `${t('tree.outputTitle')}, ${formatRows(props.plan)}`
+  const times = outputTimes.value.map((item) => `${item.label} ${item.value}`)
+  return [t('tree.outputTitle'), formatRows(props.plan), ...times].join(', ')
 }
 
 function clampScale(value: number): number {
@@ -354,13 +364,13 @@ function fitToView(): void {
 function fitForReading(): void {
   if (viewportWidth.value <= 0 || viewportHeight.value <= 0) return
 
-  const viewportPadding = 40
+  const viewportPadding = viewportWidth.value < 500 ? 12 : 20
   const availableWidth = Math.max(1, viewportWidth.value - viewportPadding * 2)
   const availableHeight = Math.max(1, viewportHeight.value - viewportPadding * 2)
   const scaleToFit = Math.min(
     availableWidth / layout.value.width,
     availableHeight / layout.value.height,
-    1.15,
+    1,
   )
   const nextZoom = clampScale(Math.max(readableMinimumScale, scaleToFit))
   const renderedWidth = layout.value.width * nextZoom
@@ -369,10 +379,11 @@ function fitForReading(): void {
   zoom.value = nextZoom
   translateX.value = renderedWidth <= availableWidth
     ? (viewportWidth.value - renderedWidth) / 2
-    : viewportPadding
-  translateY.value = renderedHeight <= availableHeight
-    ? (viewportHeight.value - renderedHeight) / 2
-    : viewportPadding
+    : viewportPadding - paddingX * nextZoom
+  translateY.value = Math.max(
+    (viewportHeight.value - renderedHeight) / 2,
+    viewportPadding - paddingY * nextZoom,
+  )
 }
 
 function focusNode(nodeId: string): void {
@@ -449,14 +460,17 @@ defineExpose({ focusNode })
 </script>
 
 <template>
-  <div ref="container" class="plan-tree-container">
+  <header class="graph-pane__header">
+    <div class="graph-pane__title-row">
+      <slot name="heading" />
+    </div>
     <div class="plan-tree-toolbar" role="group" :aria-label="t('tree.controls')">
       <button type="button" :aria-label="t('tree.zoomOut')" :title="t('tree.zoomOut')" @click="zoomBy(1 / 1.2)">
-        <PhMagnifyingGlassMinus :size="18" weight="bold" aria-hidden="true" />
+        <PhMinus :size="18" weight="bold" aria-hidden="true" />
       </button>
       <output aria-live="polite">{{ zoomLabel }}</output>
       <button type="button" :aria-label="t('tree.zoomIn')" :title="t('tree.zoomIn')" @click="zoomBy(1.2)">
-        <PhMagnifyingGlassPlus :size="18" weight="bold" aria-hidden="true" />
+        <PhPlus :size="18" weight="bold" aria-hidden="true" />
       </button>
       <span aria-hidden="true"></span>
       <button type="button" :aria-label="t('tree.readable')" :title="t('tree.readable')" @click="fitForReading">
@@ -469,8 +483,9 @@ defineExpose({ focusNode })
         <PhArrowCounterClockwise :size="18" weight="bold" aria-hidden="true" />
       </button>
     </div>
+  </header>
 
-    <p class="plan-tree-hint">{{ t('tree.hint') }}</p>
+  <div ref="container" class="plan-tree-container" :style="{ '--tree-height': viewportHeight + 'px' }">
 
     <svg
       ref="viewport"
@@ -552,6 +567,7 @@ defineExpose({ focusNode })
             :height="nodeHeight(item.node.data)"
             rx="4"
           />
+          <title>{{ accessibleLabel(item.node.data) }}</title>
           <rect
             v-if="attentionCount(item.node.data) > 0"
             class="plan-node__attention-rail"
@@ -563,49 +579,50 @@ defineExpose({ focusNode })
           />
 
           <template v-if="!expandedIds.has(item.node.data.id)">
-          <text class="plan-node__category" :x="-nodeWidth / 2 + 13" :y="topOf(item.node.data) + 18">
-            #{{ item.number }}
-          </text>
-          <text
-            v-if="attentionCount(item.node.data) > 0"
-            class="plan-node__attention-label"
-            :x="nodeWidth / 2 - 13"
-            :y="topOf(item.node.data) + 18"
-            text-anchor="end"
-          >
-            ! {{ attentionCount(item.node.data) }} {{ t('tree.attention') }}
-          </text>
-          <text class="plan-node__title" :x="-nodeWidth / 2 + 13" :y="topOf(item.node.data) + 43">
-            {{ truncate(item.node.data.type, 25) }}
-          </text>
-          <text class="plan-node__subtitle" :x="-nodeWidth / 2 + 13" :y="topOf(item.node.data) + 65">
-            {{ truncate(subtitle(item.node.data), 28) }}
-          </text>
-          <text class="plan-node__rows" :x="-nodeWidth / 2 + 13" :y="topOf(item.node.data) + 89">
-            {{ formatRows(item.node.data) }}
-          </text>
-          <text class="plan-node__time" :x="nodeWidth / 2 - 13" :y="topOf(item.node.data) + 89" text-anchor="end">
-            <tspan>{{ formatTime(item.node.data) }} · </tspan>
-            <tspan :class="`plan-node__time-share plan-node__time-share--${timeBand(item.node.data)}`">
+            <PhWarningCircle
+              v-if="attentionCount(item.node.data)"
+              class="plan-node__attention-icon"
+              :x="nodeWidth / 2 - 33"
+              :y="topOf(item.node.data) + 12"
+              :size="18"
+              weight="bold"
+              aria-hidden="true"
+            />
+            <text class="plan-node__title" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 27">
+              {{ truncate(item.node.data.type, 22) }}
+            </text>
+            <text class="plan-node__subtitle" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 52">
+              {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 29) }}
+            </text>
+            <text class="plan-node__rows" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 80">
+              {{ truncate(compactRows(item.node.data), 29) }}
+            </text>
+            <text v-if="item.node.data.metrics.loops" class="plan-node__time" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 103">
+              {{ formatTime(item.node.data) }}
+            </text>
+            <text
+              v-if="item.node.data.metrics.loops"
+              class="plan-node__time"
+              :x="nodeWidth / 2 - 15"
+              :y="topOf(item.node.data) + 103"
+              text-anchor="end"
+            >
               {{ formatTimeShare(item.node.data) }}
-            </tspan>
-          </text>
-
-          <rect
-            class="plan-node__time-track"
-            :x="-nodeWidth / 2"
-            :y="compactBottom(item.node.data) - 4"
-            :width="nodeWidth"
-            height="4"
-          />
-          <rect
-            :class="`plan-node__time-value plan-node__time-value--${timeBand(item.node.data)}`"
-            :x="-nodeWidth / 2"
-            :y="compactBottom(item.node.data) - 4"
-            :width="Math.max(3, nodeWidth * timeRatio(item.node.data))"
-            height="4"
-          />
-
+            </text>
+            <rect
+              class="plan-node__time-track"
+              :x="-nodeWidth / 2"
+              :y="compactBottom(item.node.data) - 4"
+              :width="nodeWidth"
+              height="4"
+            />
+            <rect
+              :class="`plan-node__time-value plan-node__time-value--${timeBand(item.node.data)}`"
+              :x="-nodeWidth / 2"
+              :y="compactBottom(item.node.data) - 4"
+              :width="nodeWidth * timeRatio(item.node.data)"
+              height="4"
+            />
           </template>
 
           <foreignObject
@@ -617,7 +634,6 @@ defineExpose({ focusNode })
           >
             <PlanNodeDetails
               :node="item.node.data"
-              :number="item.number"
               :attention-count="attentionCount(item.node.data)"
               :time-share="formatTimeShare(item.node.data)"
               @toggle="toggleExpanded(item.node.data)"
@@ -639,14 +655,27 @@ defineExpose({ focusNode })
             :y="-outputHeight / 2"
             :width="outputWidth"
             :height="outputHeight"
-            rx="7"
+            rx="3"
           />
-          <text class="plan-output__title" :x="-outputWidth / 2 + 13" y="-4">
+          <text class="plan-output__title" :x="-outputWidth / 2 + 15" :y="-outputHeight / 2 + 27">
             {{ t('tree.outputTitle') }}
           </text>
-          <text class="plan-output__rows" :x="-outputWidth / 2 + 13" y="19">
+          <text class="plan-output__rows" :x="-outputWidth / 2 + 15" :y="-outputHeight / 2 + 52">
             {{ formatRows(plan) }}
           </text>
+          <template v-for="(item, index) in outputTimes" :key="item.label">
+            <text class="plan-output__label" :x="-outputWidth / 2 + 15" :y="-outputHeight / 2 + 80 + index * 23">
+              {{ item.label }}
+            </text>
+            <text
+              class="plan-output__time"
+              :x="outputWidth / 2 - 15"
+              :y="-outputHeight / 2 + 80 + index * 23"
+              text-anchor="end"
+            >
+              {{ item.value }}
+            </text>
+          </template>
         </g>
       </g>
     </svg>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { PhArrowSquareOut, PhCaretUp, PhWarningCircle } from '@phosphor-icons/vue'
 import type { PlanNode } from '../domain/plan'
@@ -8,7 +8,6 @@ import { useI18n } from '../i18n'
 
 const props = defineProps<{
   node: PlanNode
-  number: number
   attentionCount: number
   timeShare: string
 }>()
@@ -23,7 +22,7 @@ const { locale, t } = useI18n()
 const card = ref<HTMLElement | null>(null)
 const tabButtons = ref<HTMLButtonElement[]>([])
 type DetailTab = 'general' | 'conditions' | 'buffers' | 'output'
-const activeTab = ref<DetailTab>('general')
+const panelId = useId()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const decimalFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 3 }))
 const executed = computed(() => props.node.metrics.loops > 0)
@@ -102,6 +101,8 @@ const tabs = computed(() => [
   ...(props.node.metrics.buffers ? [{ id: 'buffers' as const, label: t('tree.buffers') }] : []),
   ...(props.node.output?.length ? [{ id: 'output' as const, label: t('tree.outputFields') }] : []),
 ])
+
+const activeTab = ref<DetailTab>('general')
 
 const buffers = computed(() => {
   const values = props.node.metrics.buffers
@@ -214,27 +215,19 @@ onBeforeUnmount(() => observer?.disconnect())
           <PhWarningCircle :size="16" weight="bold" aria-hidden="true" />
           {{ attentionCount }}
         </span>
-        <span>#{{ number }}</span>
       </span>
     </header>
-
-    <dl v-if="node.relation || node.indexName || node.joinType" class="plan-node-inspector__context">
-      <div v-if="node.relation"><dt>{{ t('tree.relation') }}</dt><dd><code>{{ node.relation }}</code></dd></div>
-      <div v-if="node.indexName"><dt>{{ t('analysis.index') }}</dt><dd><code>{{ node.indexName }}</code></dd></div>
-      <div v-if="node.joinType"><dt>{{ t('tree.joinType') }}</dt><dd><code>{{ node.joinType }}</code></dd></div>
-    </dl>
-    <p class="plan-node-inspector__description">{{ description }}</p>
 
     <div class="plan-node-inspector__tabs" role="tablist" :aria-label="t('tree.nodeDetails')">
       <button
         v-for="tab in tabs"
-        :id="`${node.id}-tab-${tab.id}`"
+        :id="`${panelId}-tab-${tab.id}`"
         :key="tab.id"
         ref="tabButtons"
         type="button"
         role="tab"
         :aria-selected="activeTab === tab.id"
-        :aria-controls="`${node.id}-panel-${tab.id}`"
+        :aria-controls="`${panelId}-panel-${tab.id}`"
         :tabindex="activeTab === tab.id ? 0 : -1"
         @click="activeTab = tab.id"
         @keydown="navigateTab"
@@ -242,14 +235,21 @@ onBeforeUnmount(() => observer?.disconnect())
     </div>
 
     <section
-      :id="`${node.id}-panel-${activeTab}`"
+      :id="`${panelId}-panel-${activeTab}`"
+      :key="node.id + activeTab"
       class="plan-node-inspector__body"
       role="tabpanel"
-      :aria-labelledby="`${node.id}-tab-${activeTab}`"
+      :aria-labelledby="`${panelId}-tab-${activeTab}`"
       tabindex="0"
     >
       <template v-if="activeTab === 'general'">
         <p v-if="!executed" class="plan-node-inspector__note">{{ t('tree.notExecuted') }}</p>
+        <dl v-if="node.relation || node.indexName || node.joinType" class="plan-node-inspector__context">
+          <div v-if="node.relation"><dt>{{ t('tree.relation') }}</dt><dd><code>{{ node.relation }}</code></dd></div>
+          <div v-if="node.indexName"><dt>{{ t('analysis.index') }}</dt><dd><code>{{ node.indexName }}</code></dd></div>
+          <div v-if="node.joinType"><dt>{{ t('tree.joinType') }}</dt><dd><code>{{ node.joinType }}</code></dd></div>
+        </dl>
+        <p class="plan-node-inspector__description">{{ description }}</p>
         <table class="plan-node-inspector__metrics">
           <caption>{{ t('tree.executionMetrics') }}</caption>
           <thead><tr><th scope="col">{{ t('tree.metric') }}</th><th scope="col">{{ t('tree.observed') }}</th><th scope="col">{{ t('tree.estimated') }}</th></tr></thead>
@@ -287,7 +287,13 @@ onBeforeUnmount(() => observer?.disconnect())
 
       <template v-else-if="activeTab === 'conditions'">
         <h4 class="plan-node-inspector__section-heading">{{ t('tree.conditions') }}</h4>
-        <dl class="plan-node-inspector__conditions"><div v-for="condition in conditions" :key="condition.field"><dt><code>{{ condition.field }}</code></dt><dd><code>{{ condition.value }}</code></dd></div></dl>
+        <dl class="plan-node-inspector__conditions">
+          <div v-if="node.indexName"><dt><code>Index Name</code></dt><dd><code>{{ node.indexName }}</code></dd></div>
+          <div v-for="condition in conditions" :key="condition.field">
+            <dt><code>{{ condition.field }}</code></dt>
+            <dd><code>{{ condition.value }}</code></dd>
+          </div>
+        </dl>
         <p class="plan-node-inspector__note">{{ t('tree.conditionsNote') }}</p>
       </template>
 
