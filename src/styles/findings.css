@@ -33,7 +33,7 @@
 .heuristic-limit {
   margin: 20px 0;
   padding-top: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--attention) 30%, transparent);
+  border-top: 1px solid var(--border);
   color: var(--ink-muted);
   font-size: 13px;
   line-height: 1.55;
@@ -56,15 +56,15 @@
   min-height: var(--panel-heading);
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 14px;
+  gap: var(--panel-gap);
+  padding-inline: var(--panel-padding);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .analysis-tools__header h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-component-title);
   line-height: 1.3;
 }
 
@@ -72,10 +72,6 @@
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.analysis-tools__title-row svg {
-  color: var(--attention);
 }
 
 .analysis-tools__close {
@@ -87,7 +83,7 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--control-radius);
   color: var(--ink-muted);
   background: transparent;
   cursor: pointer;
@@ -120,30 +116,25 @@
 }
 
 .analysis-tip-detail {
-  padding: 18px;
+  padding: var(--panel-padding);
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--border);
-}
-
-.analysis-tips__count {
-  color: var(--attention);
-  background: var(--attention-soft);
 }
 
 .rule-label {
   display: inline-flex;
   padding: 2px 6px;
   border-radius: var(--control-radius);
-  background: var(--attention-soft);
-  color: var(--attention);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
   font: var(--weight-control) var(--text-small) var(--font-code);
 }
 
 .analysis-tips__empty {
   margin: 0;
-  padding: 14px 18px;
+  padding: var(--panel-padding);
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--text-small);
   line-height: 1.6;
 }
 
@@ -158,8 +149,8 @@
 .analysis-tip-list button {
   display: grid;
   width: 100%;
-  gap: 7px;
-  padding: 15px 18px;
+  gap: 6px;
+  padding: 14px var(--panel-padding);
   overflow-wrap: anywhere;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -179,8 +170,12 @@
   outline-offset: -3px;
 }
 
+.analysis-tip-list button:is(:hover, :focus-visible) .analysis-tip-list__heading svg {
+  color: var(--primary);
+}
+
 .analysis-tip-list strong {
-  font-size: 14px;
+  font-size: var(--text-component-title);
   line-height: 1.4;
 }
 
@@ -192,13 +187,22 @@
   gap: 12px;
 }
 
-.analysis-tip-list__heading em {
-  text-align: right;
-  color: var(--attention);
-  font-family: var(--font-code);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 700;
+.analysis-tip-list__heading svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ink-muted);
+}
+
+.analysis-tip-list__signal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.analysis-tip-list__metric {
+  color: var(--ink);
+  font: var(--weight-control) var(--text-label) var(--font-code);
 }
 
 .analysis-tip-list__node {
@@ -207,10 +211,9 @@
   font-size: var(--text-label);
 }
 
-.analysis-tip-list p {
-  margin: 1px 0 0;
+.analysis-tip-list__evidence {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.55;
 }
 
@@ -223,7 +226,7 @@
   overflow-wrap: anywhere;
 }
 
-.analysis-tip-detail > h2 {
+.analysis-tip-detail__heading h2 {
   margin: 7px 0 0;
   letter-spacing: -0.02em;
   font-size: var(--text-section-title);
@@ -231,9 +234,7 @@
 }
 
 .analysis-node-tips {
-  margin: 0 0 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  margin-top: var(--panel-gap);
 }
 
 .analysis-node-tips__heading {
@@ -252,6 +253,7 @@
 .analysis-node-tips ol {
   margin: 0;
   padding: 0;
+  border-block: 1px solid var(--border);
   list-style: none;
 }
 
@@ -276,6 +278,10 @@
 .analysis-node-tips button:hover,
 .analysis-node-tips button:focus-visible {
   background: var(--surface-hover);
+}
+
+.analysis-node-tips li:last-child button {
+  border-bottom: 0;
 }
 
 .analysis-node-tips button[aria-pressed='true'] {
@@ -358,24 +364,26 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px 22px;
+  gap: 12px var(--panel-gap);
   flex-wrap: wrap;
-  margin: 18px 0 0;
-  padding: 16px 0;
-  border-block: 1px solid var(--border);
+  margin: var(--panel-gap) 0 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   color: var(--ink-muted);
+  background: var(--page);
   font-size: var(--text-label);
 }
 
 .tip-measurements dd {
-  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   margin: 5px 0 0;
   color: var(--ink);
   font: var(--weight-title) var(--text-component-title) var(--font-code);
 }
 
 .tip-measurements dd span {
-  position: absolute;
-  right: calc(100% + 6px);
   color: var(--ink-muted);
 }

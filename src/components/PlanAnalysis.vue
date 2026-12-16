@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhBracketsCurly, PhPlus, PhSidebarSimple, PhTreeStructure, PhWarning } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhPlus, PhSidebarSimple } from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElButton, ElDialog, ElLink, ElPopover } from 'element-plus'
 import { useRouter } from 'vue-router'
@@ -119,7 +119,6 @@ async function toggleTools(): Promise<void> {
               <PhSidebarSimple :size="18" aria-hidden="true" />
               {{ formatInteger(tips.length) }}
             </button>
-            <PhTreeStructure class="graph-pane__icon" :size="19" aria-hidden="true" />
             <h1 id="graph-title">{{ t('analysis.flowTitle') }}</h1>
           </template>
           <template #actions>
@@ -133,7 +132,7 @@ async function toggleTools(): Promise<void> {
                 <span>{{ t('actions.viewJson') }}</span>
               </ElButton>
               <ElButton
-                type="primary"
+                class="graph-pane__new-plan"
                 :aria-label="t('actions.analyzeAnotherPlan')"
                 :title="t('actions.analyzeAnotherPlan')"
                 @click="router.push({ name: 'input' })"
@@ -164,7 +163,6 @@ async function toggleTools(): Promise<void> {
             {{ t('analysis.backToTips') }}
           </button>
           <div v-else class="analysis-tools__title-row">
-            <PhWarning :size="18" aria-hidden="true" />
             <h2>{{ t('analysis.toolsTitle') }}</h2>
             <span class="analysis-tips__count">{{ formatInteger(tips.length) }}</span>
           </div>
@@ -189,18 +187,37 @@ async function toggleTools(): Promise<void> {
                 @click="selectTip(tip)"
               >
                 <span class="analysis-tip-list__heading">
-                  <span class="rule-label">{{ tip.rule }}</span>
-                  <em>{{ tip.metric }}</em>
+                  <strong>{{ tip.title }}</strong>
+                  <PhCaretRight :size="15" aria-hidden="true" />
                 </span>
-                <strong>{{ tip.title }}</strong>
                 <span class="analysis-tip-list__node">{{ tipNodeLabel(tip) }}</span>
-                <p>{{ tip.evidence }}</p>
+                <span class="analysis-tip-list__signal">
+                  <span class="rule-label">{{ tip.rule }}</span>
+                  <span class="analysis-tip-list__metric">{{ tip.metric }}</span>
+                </span>
+                <span class="analysis-tip-list__evidence">{{ tip.evidence }}</span>
               </button>
             </li>
           </ol>
         </section>
 
-        <section v-if="selectedTip" class="analysis-tip-detail">
+        <section v-if="selectedTip" class="analysis-tip-detail" aria-labelledby="analysis-tip-title">
+          <header class="analysis-tip-detail__heading">
+            <span class="rule-label">{{ selectedTip.rule }}</span>
+            <h2 id="analysis-tip-title" aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h2>
+            <p class="analysis-tip-detail__node">{{ tipNodeLabel(selectedTip) }}</p>
+          </header>
+
+          <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
+            <div v-for="(item, index) in selectedTip.measurements" :key="item.label">
+              <dt>{{ item.label }}</dt>
+              <dd>
+                <span v-if="selectedTip.rule === 'R06' && index > 0">{{ index === 1 ? '×' : '=' }}</span>
+                {{ item.value }}
+              </dd>
+            </div>
+          </dl>
+
           <nav
             v-if="selectedNodeTips.length > 1"
             class="analysis-node-tips"
@@ -223,19 +240,6 @@ async function toggleTools(): Promise<void> {
               </li>
             </ol>
           </nav>
-          <span class="rule-label">{{ selectedTip.rule }}</span>
-          <h2 aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h2>
-          <p class="analysis-tip-detail__node">{{ tipNodeLabel(selectedTip) }}</p>
-
-          <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
-            <div v-for="(item, index) in selectedTip.measurements" :key="item.label">
-              <dt>{{ item.label }}</dt>
-              <dd>
-                <span v-if="selectedTip.rule === 'R06' && index > 0">{{ index === 1 ? '×' : '=' }}</span>
-                {{ item.value }}
-              </dd>
-            </div>
-          </dl>
 
           <p v-if="selectedTip.node.metrics.loops === 0" class="heuristic-limit">{{ t('analysis.zeroLoops') }}</p>
           <dl v-else class="analysis-tip-structure">
