@@ -1,7 +1,14 @@
 import type { PlanNode } from './plan'
 import { locale, translate } from '../i18n'
 
+interface EvidenceValue {
+  label: string
+  value: string
+}
+
 export interface HeuristicTip {
+  rule: 'R01' | 'R02' | 'R03' | 'R04' | 'R05' | 'R06'
+  measurements: EvidenceValue[]
   id: string
   title: string
   metric: string
@@ -60,6 +67,13 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
   const integerFormatter = new Intl.NumberFormat(locale.value)
   const decimalFormatter = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 })
 
+  const timeFormatter = new Intl.NumberFormat(locale.value, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  })
+  const count = integerFormatter.format
+  const ms = (time: number) => `${timeFormatter.format(time)} ms`
+
   function visit(node: PlanNode): void {
     const discardedRows = (node.metrics.rowsRemovedByFilter ?? 0) * node.metrics.loops
     const returnedRows = accumulatedRows(node)
@@ -68,12 +82,31 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
     const filterFunction = getFilterFunction(node)
     const qError = calculateQError(node.metrics.estimatedRows, node.metrics.actualRows)
 
+    function filterEvidence() {
+      const percentage = `${decimalFormatter.format(discardedPercentage)}%`
+      return {
+        measurements: [
+          { label: translate('analysis.examined'), value: count(scannedRows) },
+          { label: translate('analysis.discarded'), value: count(discardedRows) },
+          { label: translate('analysis.discardRate'), value: percentage },
+        ],
+        metric: translate('analysis.discardMetric', { percentage }),
+      }
+    }
+
     // R01: divergência de estimativa.
     if (qError >= MINIMUM_Q_ERROR) {
+      const factor = `${decimalFormatter.format(qError)}×`
       tips.push({
+        rule: 'R01',
+        measurements: [
+          { label: translate('analysis.estimatedRows'), value: count(node.metrics.estimatedRows) },
+          { label: translate('analysis.actualRows'), value: count(node.metrics.actualRows) },
+          { label: 'q-error', value: factor },
+        ],
         id: `row-estimate-divergence-${node.id}`,
         title: translate('heuristic.r01.title'),
-        metric: `${decimalFormatter.format(qError)}×`,
+        metric: `q-error ${factor}`,
         node,
         evidence: translate('heuristic.r01.evidence', {
           estimated: integerFormatter.format(node.metrics.estimatedRows),
@@ -104,9 +137,10 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
       discardedPercentage >= MINIMUM_DISCARDED_PERCENTAGE
     ) {
       tips.push({
+        rule: 'R02',
+        ...filterEvidence(),
         id: `seq-scan-discards-rows-${node.id}`,
         title: translate('heuristic.r02.title'),
-        metric: `${decimalFormatter.format(discardedPercentage)}%`,
         node,
         evidence: translate('heuristic.r02.evidence', {
           relation: node.relation ?? translate('heuristic.unknownRelation'),
@@ -137,9 +171,10 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
       discardedPercentage >= MINIMUM_DISCARDED_PERCENTAGE
     ) {
       tips.push({
+        rule: 'R03',
+        ...filterEvidence(),
         id: `index-scan-discards-rows-${node.id}`,
         title: translate('heuristic.r03.title'),
-        metric: `${decimalFormatter.format(discardedPercentage)}%`,
         node,
         evidence: translate('heuristic.r03.evidence', {
           relation: node.relation ?? translate('heuristic.unknownRelation'),
@@ -171,9 +206,10 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
       discardedPercentage >= MINIMUM_DISCARDED_PERCENTAGE
     ) {
       tips.push({
+        rule: 'R04',
+        ...filterEvidence(),
         id: `function-filter-wide-scan-${node.id}`,
         title: translate('heuristic.r04.title'),
-        metric: `${decimalFormatter.format(discardedPercentage)}%`,
         node,
         evidence: translate('heuristic.r04.evidence', {
           relation: node.relation ?? translate('heuristic.unknownRelation'),
@@ -209,10 +245,17 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
         sortedRows >= MINIMUM_SORTED_ROWS &&
         sortedRows >= limitedRows * MINIMUM_SORT_TO_LIMIT_RATIO
       ) {
+        const ratio = limitedRows > 0 ? `${decimalFormatter.format(sortedRows / limitedRows)}×` : '—'
         tips.push({
+          rule: 'R05',
+          measurements: [
+            { label: translate('analysis.sortInput'), value: count(sortedRows) },
+            { label: translate('analysis.limitOutput'), value: count(limitedRows) },
+            { label: translate('analysis.ratio'), value: ratio },
+          ],
           id: `wide-sort-before-limit-${node.id}`,
           title: translate('heuristic.r05.title'),
-          metric: `${decimalFormatter.format(sortedRows / Math.max(limitedRows, 1))}×`,
+          metric: translate('analysis.sortMetric', { count: count(sortedRows) }),
           node: sortNode,
           evidence: translate('heuristic.r05.evidence', {
             sorted: integerFormatter.format(sortedRows),
@@ -242,9 +285,15 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
 
       if (innerNode.metrics.loops >= MINIMUM_INNER_LOOPS && innerTime >= MINIMUM_INNER_TIME_MS) {
         tips.push({
+          rule: 'R06',
+          measurements: [
+            { label: translate('analysis.perLoop'), value: ms(innerNode.metrics.totalTimeMs) },
+            { label: 'Loops', value: count(innerNode.metrics.loops) },
+            { label: translate('analysis.total'), value: ms(innerTime) },
+          ],
           id: `repeated-inner-lookup-${node.id}`,
           title: translate('heuristic.r06.title'),
-          metric: `${integerFormatter.format(innerNode.metrics.loops)}×`,
+          metric: `${count(innerNode.metrics.loops)} loops`,
           node: innerNode,
           evidence: translate('heuristic.r06.evidence', {
             type: innerNode.type,
@@ -253,9 +302,13 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           }),
           interpretation: translate('heuristic.r06.interpretation'),
           suggestion: {
-            prefix: translate('heuristic.r06.prefix'),
-            technicalTerm: translate('heuristic.r06.term'),
-            suffix: translate('heuristic.r06.suffix'),
+            prefix: innerNode.indexName
+              ? translate('heuristic.r06.indexPrefix')
+              : translate('heuristic.r06.prefix'),
+            technicalTerm: translate(innerNode.indexName ? 'heuristic.r06.indexTerm' : 'heuristic.r06.term'),
+            suffix: innerNode.indexName
+              ? translate('heuristic.r06.indexSuffix', { index: innerNode.indexName })
+              : translate('heuristic.r06.suffix'),
             explanation: translate('heuristic.r06.explanation'),
             glossaryId: 'index',
           },

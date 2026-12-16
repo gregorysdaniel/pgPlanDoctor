@@ -4,7 +4,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 620px;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -22,17 +22,8 @@
 }
 
 .plan-tree-toolbar {
-  position: absolute;
-  z-index: 5;
-  top: 16px;
-  right: 16px;
   display: flex;
   align-items: center;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: none;
 }
 
 .plan-tree-toolbar button {
@@ -69,24 +60,10 @@
   background: var(--border);
 }
 
-.plan-tree-hint {
-  position: absolute;
-  z-index: 4;
-  right: 17px;
-  bottom: 12px;
-  margin: 0;
-  padding: 6px 9px;
-  border-radius: 5px;
-  color: var(--ink-muted);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  font-size: 11px;
-  pointer-events: none;
-}
-
 .plan-link {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 2;
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
   transition: opacity 140ms ease;
 }
 
@@ -95,7 +72,7 @@
 }
 
 .flow-arrow {
-  fill: var(--border-strong);
+  fill: var(--ink-faint);
 }
 
 .plan-node {
@@ -116,6 +93,10 @@
   stroke: var(--primary);
 }
 
+.plan-node--selected:not(.plan-node--expanded) .plan-node__surface {
+  fill: var(--primary-soft);
+}
+
 .plan-node--selected .plan-node__surface {
   stroke: var(--primary);
   stroke-width: 2;
@@ -130,30 +111,19 @@
   fill: var(--attention);
 }
 
-.plan-node__category,
-.plan-node__attention-label,
+.plan-node__attention-icon {
+  color: var(--attention);
+}
+
 .plan-node__rows,
 .plan-node__time,
-.plan-node__selected-label {
+.plan-node__subtitle {
   font-family: var(--font-code);
-}
-
-.plan-node__category {
-  fill: var(--ink-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.plan-node__attention-label {
-  fill: var(--attention);
-  font-size: 10px;
-  font-weight: 700;
 }
 
 .plan-node__title {
   fill: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: var(--weight-title);
 }
 
@@ -165,31 +135,27 @@
 .plan-node__rows,
 .plan-node__time {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .plan-node__time-track {
-  fill: var(--primary-soft);
+  fill: var(--border-strong);
 }
 
-.plan-node__time-value--low,
-.plan-node__time-share--low {
+.plan-node__time-value--low {
   fill: var(--time-low);
 }
 
-.plan-node__time-value--medium,
-.plan-node__time-share--medium {
+.plan-node__time-value--medium {
   fill: var(--time-medium);
 }
 
-.plan-node__time-value--high,
-.plan-node__time-share--high {
+.plan-node__time-value--high {
   fill: var(--time-high);
 }
 
-.plan-node__time-value--dominant,
-.plan-node__time-share--dominant {
+.plan-node__time-value--dominant {
   fill: var(--time-dominant);
 }
 
@@ -205,6 +171,16 @@
   line-height: 1.5;
   cursor: auto;
   user-select: text;
+}
+
+.plan-node .plan-node-inspector {
+  display: flex;
+  max-height: max(250px, calc(var(--tree-height) - 18px));
+  flex-direction: column;
+}
+
+.plan-node .plan-node-inspector__body {
+  min-height: 80px;
 }
 
 .plan-node-inspector__header {
@@ -264,12 +240,12 @@
 
 .plan-node-inspector__context {
   margin: 0;
-  padding: 0 12px 8px;
+  padding: 0 0 8px;
 }
 
 .plan-node-inspector__context > div {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -292,8 +268,7 @@
 
 .plan-node-inspector__description {
   margin: 0;
-  padding: 8px 12px;
-  border-top: 1px solid var(--border);
+  padding: 0 0 8px;
   color: var(--ink-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -494,12 +469,13 @@
 }
 
 .plan-output__surface {
-  fill: var(--primary-soft);
-  stroke: var(--primary);
-  stroke-width: 1.5;
+  fill: transparent;
+  stroke: var(--border-strong);
+  stroke-dasharray: 4 3;
 }
 
-.plan-output__rows {
+.plan-output__rows,
+.plan-output__time {
   font-family: var(--font-code);
 }
 
@@ -509,15 +485,14 @@
   font-weight: var(--weight-title);
 }
 
-.plan-output__rows {
-  fill: var(--ink-muted);
-  font-size: 11px;
+.plan-output__rows,
+.plan-output__time {
+  fill: var(--ink);
+  font-size: 13px;
   font-weight: 600;
 }
 
-.plan-node__selected-label {
-  fill: var(--primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.plan-output__label {
+  fill: var(--ink-muted);
+  font-size: 12px;
 }

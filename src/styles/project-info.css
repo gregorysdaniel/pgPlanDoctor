@@ -211,3 +211,8 @@
   background: var(--ink-muted);
   content: "";
 }
+
+.validation-table__selected {
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 var(--primary);
+}

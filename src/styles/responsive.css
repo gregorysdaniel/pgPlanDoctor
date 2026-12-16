@@ -16,10 +16,6 @@
     overflow: hidden;
   }
 
-  .graph-canvas {
-    min-height: 0;
-  }
-
   .analysis-tools {
     min-height: 0;
     overflow-y: auto;
@@ -66,7 +62,7 @@
     grid-template-areas:
       "graph"
       "tools";
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .analysis-workspace--tools-collapsed {
@@ -74,6 +70,7 @@
   }
 
   .graph-pane {
+    grid-template-rows: auto clamp(320px, 43dvh, 520px);
     border-left: 0;
   }
 
@@ -243,41 +240,66 @@
     font-size: 18px;
   }
 
+  .graph-pane {
+    grid-template-rows: auto clamp(338px, 40dvh, 380px);
+  }
+
   .graph-pane__header {
-    align-items: flex-start;
-    flex-direction: column;
+    gap: 0;
+    padding: 0 4px 0 10px;
   }
 
-  .graph-canvas {
-    padding: 0;
-  }
-
-  .plan-tree-container {
-    min-height: 540px;
-  }
-
-  .plan-tree-toolbar {
-    top: 10px;
-    right: 10px;
-  }
-
-  .plan-tree-hint {
+  .plan-tree-toolbar > span {
     display: none;
   }
 
-  .graph-legend {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 14px;
+  .graph-pane__title-row h1 {
+    font-size: var(--text-label);
   }
 
-  .graph-legend__keys {
-    justify-content: flex-start;
+  .analysis-tools-toggle + h1 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .plan-tree-toolbar output {
+    min-width: 40px;
+  }
+
+  .plan-tree-toolbar button,
+  .analysis-tools-toggle,
+  .analysis-tools__close {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .analysis-tools__back {
+    min-height: 44px;
+  }
+
+  .plan-node-inspector__tabs {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .plan-node-inspector__tabs button {
+    min-height: 47px;
+    padding-inline: 6px;
+  }
+
+  .plan-node-inspector__toggle {
+    min-height: 47px;
   }
 
   .analysis-tip-detail {
-    padding-inline: 16px;
+    padding: 16px;
   }
+
+  .analysis-tip-detail > h2 {
+    font-size: 19px;
+  }
+
 
   .learning-index {
     padding: 38px 0 58px;
@@ -460,5 +482,27 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 365px) {
+  .pg-plan-doctor:has(.analysis-screen) .brand__name {
+    font-size: 14px;
+  }
+
+  .pg-plan-doctor:has(.analysis-screen) .app-header__actions {
+    gap: 2px;
+  }
+
+  .graph-pane__header {
+    flex-wrap: wrap;
+  }
+
+  .graph-pane__title-row h1 {
+    padding-top: 8px;
+  }
+
+  .plan-tree-toolbar {
+    margin-left: auto;
   }
 }

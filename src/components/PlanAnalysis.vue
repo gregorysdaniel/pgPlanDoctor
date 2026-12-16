@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhSidebarSimple, PhX } from '@phosphor-icons/vue'
-import { computed, ref, watch } from 'vue'
+import { PhArrowLeft, PhSidebarSimple } from '@phosphor-icons/vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
@@ -13,21 +13,19 @@ const props = defineProps<{
 
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const timeFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }),
-)
 
 const tree = ref<InstanceType<typeof PlanTree> | null>(null)
 const toolsOpen = ref(true)
+const tools = ref<HTMLElement | null>(null)
+const showTools = ref<HTMLButtonElement | null>(null)
+const hideTools = ref<HTMLButtonElement | null>(null)
+const back = ref<HTMLButtonElement | null>(null)
 
 const root = computed(() => props.plan.root)
 const tips = computed(() => evaluatePlan(root.value))
 const attentionCounts = computed(() => {
-  const counts: Record<string, number> = {}
-  for (const tip of tips.value) counts[tip.node.id] = (counts[tip.node.id] ?? 0) + 1
+  const counts = new Map<string, number>()
+  for (const tip of tips.value) counts.set(tip.node.id, (counts.get(tip.node.id) ?? 0) + 1)
   return counts
 })
 const selectedNode = ref<PlanNode>(root.value)
@@ -47,45 +45,8 @@ watch(
   },
 )
 
-const executionTime = computed(() => props.plan.executionTimeMs ?? accumulatedTime(root.value))
-const resultRows = computed(() => accumulatedRows(root.value))
-const nodeCount = computed(() => countNodes(root.value))
-const planDepth = computed(() => calculateDepth(root.value))
-const structureSummary = computed(() => {
-  const nodes = t(nodeCount.value === 1 ? 'analysis.node.one' : 'analysis.node.other', {
-    count: nodeCount.value,
-  })
-  const levels = t(planDepth.value === 1 ? 'analysis.level.one' : 'analysis.level.other', {
-    count: planDepth.value,
-  })
-  return `${nodes} · ${levels}`
-})
-
-function accumulatedRows(node: PlanNode): number {
-  return node.metrics.actualRows * node.metrics.loops
-}
-
-function accumulatedTime(node: PlanNode): number {
-  return node.metrics.totalTimeMs * node.metrics.loops
-}
-
-function countNodes(node: PlanNode): number {
-  return 1 + (node.children?.reduce((total, child) => total + countNodes(child), 0) ?? 0)
-}
-
-function calculateDepth(node: PlanNode): number {
-  if (!node.children?.length) return 1
-  return 1 + Math.max(...node.children.map(calculateDepth))
-}
-
 function formatInteger(value: number): string {
   return integerFormatter.value.format(value)
-}
-
-function formatTime(value: number): string {
-  return value >= 1_000
-    ? `${timeFormatter.value.format(value / 1_000)} s`
-    : `${timeFormatter.value.format(value)} ms`
 }
 
 function tipNodeLabel(tip: HeuristicTip): string {
@@ -101,96 +62,94 @@ function selectNode(node: PlanNode): void {
   if (shouldOpenTools && selectedNodeTips.value.length > 0) toolsOpen.value = true
 }
 
-function selectTip(tip: HeuristicTip): void {
+watch(selectedTipId, () => {
+  if (tools.value) tools.value.scrollTop = 0
+})
+
+async function selectTip(tip: HeuristicTip): Promise<void> {
   selectedNode.value = tip.node
   selectedTipId.value = tip.id
   tree.value?.focusNode(tip.node.id)
+  await nextTick()
+  back.value?.focus({ preventScroll: true })
 }
 
-function toggleTools(): void {
+async function returnToList(): Promise<void> {
+  const index = tips.value.findIndex(tip => tip.id === selectedTipId.value)
+  selectedTipId.value = null
+  await nextTick()
+  tools.value?.querySelectorAll<HTMLButtonElement>('.analysis-tip-list button')[index]?.focus()
+}
+
+async function toggleTools(): Promise<void> {
   toolsOpen.value = !toolsOpen.value
+  await nextTick()
+  const target = toolsOpen.value ? hideTools.value : showTools.value
+  target?.focus({ preventScroll: true })
 }
-
 </script>
 
 <template>
   <main class="analysis-screen">
     <div class="analysis-workspace" :class="{ 'analysis-workspace--tools-collapsed': !toolsOpen }">
       <section class="graph-pane" aria-labelledby="graph-title">
-        <header class="graph-pane__header">
-          <div class="graph-pane__title-row">
+        <PlanTree
+          ref="tree"
+          :plan="root"
+          :selected-id="selectedNode.id"
+          :attention-counts="attentionCounts"
+          :execution-time-ms="plan.executionTimeMs"
+          :planning-time-ms="plan.planningTimeMs"
+          @select="selectNode"
+        >
+          <template #heading>
             <button
               v-if="!toolsOpen"
+              ref="showTools"
               class="analysis-tools-toggle"
               type="button"
               :aria-label="t('analysis.showTools')"
               :title="t('analysis.showTools')"
               @click="toggleTools"
             >
-              <PhSidebarSimple :size="16" weight="bold" aria-hidden="true" />
-              {{ t('analysis.showTools') }}
-              <span>{{ tips.length }}</span>
+              <PhSidebarSimple :size="18" aria-hidden="true" />
+              {{ formatInteger(tips.length) }}
             </button>
             <h1 id="graph-title">{{ t('analysis.flowTitle') }}</h1>
-          </div>
-          <span class="graph-direction">{{ t('analysis.direction') }}</span>
-        </header>
-
-        <div class="graph-canvas">
-          <PlanTree
-            ref="tree"
-            :plan="root"
-            :selected-id="selectedNode.id"
-            :attention-counts="attentionCounts"
-            @select="selectNode"
-          />
-        </div>
-
-        <footer class="graph-legend" :aria-label="t('analysis.legendAria')">
-          <div class="analysis-context-metrics" :aria-label="t('analysis.summaryAria')">
-            <span><small>{{ t('analysis.execution') }}</small> {{ formatTime(executionTime) }}</span>
-            <span>
-              <small>{{ t('analysis.result') }}</small>
-              {{ t(resultRows === 1 ? 'analysis.rows.one' : 'analysis.rows.other', { count: formatInteger(resultRows) }) }}
-            </span>
-            <span><small>{{ t('analysis.structure') }}</small> {{ structureSummary }}</span>
-            <span><small>{{ t('analysis.attention') }}</small> {{ tips.length }}</span>
-          </div>
-          <div class="graph-legend__keys">
-            <span><i class="legend-time"></i> {{ t('analysis.inclusiveTime') }}</span>
-            <span><i class="legend-attention"></i> {{ t('analysis.attentionPoint') }}</span>
-            <span><i class="legend-selected"></i> {{ t('analysis.selectedOperator') }}</span>
-          </div>
-        </footer>
+          </template>
+        </PlanTree>
       </section>
 
       <aside
         v-if="toolsOpen"
+        ref="tools"
         class="analysis-tools"
         :aria-label="selectedTip ? t('analysis.tipDetailTitle') : t('analysis.toolsTitle')"
       >
         <header class="analysis-tools__header">
           <button
             v-if="selectedTip"
+            ref="back"
             class="analysis-tools__back"
             type="button"
-            @click="selectedTipId = null"
+            @click="returnToList"
           >
             <PhArrowLeft :size="16" weight="bold" aria-hidden="true" />
             {{ t('analysis.backToTips') }}
           </button>
           <div v-else class="analysis-tools__title-row">
             <h2>{{ t('analysis.toolsTitle') }}</h2>
-            <span class="analysis-tips__count">{{ tips.length }}</span>
+            <span class="analysis-tips__count">{{ formatInteger(tips.length) }}</span>
           </div>
           <button
+            ref="hideTools"
             class="analysis-tools__close"
             type="button"
             :aria-label="t('analysis.hideTools')"
             :title="t('analysis.hideTools')"
             @click="toggleTools"
           >
-            <PhX :size="15" weight="bold" aria-hidden="true" />
+            <PhSidebarSimple :size="18" aria-hidden="true" />
           </button>
         </header>
 
@@ -203,9 +162,10 @@ function toggleTools(): void {
                 @click="selectTip(tip)"
               >
                 <span class="analysis-tip-list__heading">
-                  <strong>{{ tip.title }}</strong>
+                  <span class="rule-label">{{ tip.rule }}</span>
                   <em>{{ tip.metric }}</em>
                 </span>
+                <strong>{{ tip.title }}</strong>
                 <span class="analysis-tip-list__node">{{ tipNodeLabel(tip) }}</span>
                 <p>{{ tip.evidence }}</p>
               </button>
@@ -214,7 +174,6 @@ function toggleTools(): void {
         </section>
 
         <section v-if="selectedTip" class="analysis-tip-detail">
-          <p class="analysis-tip-detail__node">{{ tipNodeLabel(selectedTip) }}</p>
           <nav
             v-if="selectedNodeTips.length > 1"
             class="analysis-node-tips"
@@ -222,7 +181,7 @@ function toggleTools(): void {
           >
             <div class="analysis-node-tips__heading">
               <h3>{{ t('analysis.nodeTipsTitle') }}</h3>
-              <span class="analysis-tips__count">{{ selectedNodeTips.length }}</span>
+              <span class="analysis-tips__count">{{ formatInteger(selectedNodeTips.length) }}</span>
             </div>
             <ol>
               <li v-for="tip in selectedNodeTips" :key="tip.id">
@@ -231,19 +190,28 @@ function toggleTools(): void {
                   :aria-pressed="selectedTipId === tip.id"
                   @click="selectedTipId = tip.id"
                 >
-                  <span>{{ tip.title }}</span>
+                  <span>{{ tip.rule }} · {{ tip.title }}</span>
                   <span class="analysis-node-tips__metric">{{ tip.metric }}</span>
                 </button>
               </li>
             </ol>
           </nav>
-          <h3 aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h3>
+          <span class="rule-label">{{ selectedTip.rule }}</span>
+          <h2 aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h2>
+          <p class="analysis-tip-detail__node">{{ tipNodeLabel(selectedTip) }}</p>
 
-          <dl class="analysis-tip-structure">
-            <div>
-              <dt>{{ t('analysis.whatPlanShowed') }}</dt>
-              <dd>{{ selectedTip.evidence }}</dd>
+          <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
+            <div v-for="(item, index) in selectedTip.measurements" :key="item.label">
+              <dt>{{ item.label }}</dt>
+              <dd>
+                <span v-if="selectedTip.rule === 'R06' && index > 0">{{ index === 1 ? '×' : '=' }}</span>
+                {{ item.value }}
+              </dd>
             </div>
+          </dl>
+
+          <p v-if="selectedTip.node.metrics.loops === 0" class="heuristic-limit">{{ t('analysis.zeroLoops') }}</p>
+          <dl v-else class="analysis-tip-structure">
             <div>
               <dt>{{ t('analysis.howToRead') }}</dt>
               <dd>{{ selectedTip.interpretation }}</dd>
@@ -253,9 +221,9 @@ function toggleTools(): void {
               <dd>
                 {{ selectedTip.suggestion.prefix }}<ElPopover
                   placement="top"
-                  trigger="hover"
+                  trigger="click"
                   :teleported="false"
-                  :width="320"
+                  :width="280"
                 >
                   <template #reference>
                     <button class="technical-term" type="button">
@@ -284,6 +252,14 @@ function toggleTools(): void {
 
           <p class="heuristic-limit">{{ t('analysis.heuristicLimit') }}</p>
           <div class="analysis-tip-detail__links">
+            <RouterLink
+              class="heuristic-learning-link"
+              :to="{ name: 'about', hash: '#' + selectedTip.rule }"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ t('analysis.rule', { id: selectedTip.rule }) }}
+            </RouterLink>
             <RouterLink
               class="heuristic-learning-link"
               :to="{
