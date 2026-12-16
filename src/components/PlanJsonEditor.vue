@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus'
-import { PhBracketsCurly, PhCaretDown, PhFileArrowUp, PhTrash, PhWarningCircle } from '@phosphor-icons/vue'
+import { PhArrowRight, PhCaretDown, PhFileArrowUp, PhWarningCircle } from '@phosphor-icons/vue'
 import JsonCode from './JsonCode.vue'
 import type { PlanExample } from '../data/planData'
 import { useI18n } from '../i18n'
@@ -97,12 +97,12 @@ watch(message, (error) => {
 <template>
   <section class="plan-editor" aria-labelledby="plan-editor-title">
     <header class="plan-editor__header">
-      <h2 id="plan-editor-title"><PhBracketsCurly :size="17" weight="bold" aria-hidden="true" />{{ t('input.editorLabel') }}</h2>
+      <h2 id="plan-editor-title">{{ t('input.editorLabel') }}</h2>
       <div class="plan-editor__tools">
         <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
         <button type="button" class="plan-import" :title="t('input.import')" :aria-label="t('input.import')" @click="fileInput?.click()">
           <PhFileArrowUp :size="17" aria-hidden="true" />
-          <span>{{ t('input.import') }}</span>
+          <span>{{ t('input.importLabel') }}</span>
         </button>
         <ElDropdown
           trigger="click"
@@ -112,7 +112,7 @@ watch(message, (error) => {
           @visible-change="onExampleMenuVisibilityChange"
         >
           <button class="plan-example-button" type="button" aria-haspopup="menu">
-            {{ t('input.loadExample') }}
+            {{ t('input.examples') }}
             <PhCaretDown :size="14" weight="bold" aria-hidden="true" />
           </button>
           <template #dropdown>
@@ -126,8 +126,12 @@ watch(message, (error) => {
       </div>
     </header>
 
-    <div class="code-editor" :class="{ 'code-editor--invalid': message }">
-      <div class="code-editor__gutter" aria-hidden="true">
+    <div
+      class="code-editor"
+      :class="{ 'code-editor--empty': !model, 'code-editor--invalid': message }"
+      :style="{ '--editor-lines': lineCount }"
+    >
+      <div v-if="model" class="code-editor__gutter" aria-hidden="true">
         <div :style="{ transform: `translateY(-${scrollTop}px)` }">
           <span v-for="line in lineCount" :key="line">{{ number.format(line) }}</span>
         </div>
@@ -139,7 +143,7 @@ watch(message, (error) => {
         ref="editor"
         v-model="model"
         class="code-editor__textarea"
-        aria-labelledby="input-title plan-editor-title"
+        aria-labelledby="plan-editor-title"
         :aria-invalid="Boolean(message)"
         autocapitalize="off"
         autocorrect="off"
@@ -161,13 +165,10 @@ watch(message, (error) => {
     </p>
 
     <div class="plan-editor__actions">
-      <p>{{ t('input.localDetail') }}</p>
-      <button v-if="model" type="button" class="plan-clear" :aria-label="t('input.clear')" @click="replaceInput('')">
-        <PhTrash :size="16" aria-hidden="true" />
-        <span>{{ t('input.clear') }}</span>
-      </button>
-      <ElButton type="primary" :loading="loading" @click="analyze">
+      <button v-if="model" type="button" @click="replaceInput('')">{{ t('input.clear') }}</button>
+      <ElButton class="plan-analyze" :loading="loading" @click="analyze">
         {{ t('input.analyze') }}
+        <PhArrowRight v-if="!loading" :size="15" aria-hidden="true" />
       </ElButton>
     </div>
   </section>

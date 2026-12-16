@@ -1,15 +1,16 @@
 .input-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  align-items: start;
+  gap: calc(var(--panel-gap) * 2.5);
   width: var(--page-container);
   margin: auto;
-  padding: 26px 0 36px;
+  padding: calc(var(--panel-gap) * 2) 0;
 }
 
-.input-workspace__header,
-.input-help,
-.sql-reference,
+.plan-reference__header,
 .copy-sql,
 .plan-editor__header,
-.plan-editor__header h2,
 .plan-editor__tools,
 .plan-editor__actions,
 .plan-editor button:not(.el-button) {
@@ -18,25 +19,28 @@
   gap: 8px;
 }
 
-.input-workspace__header,
-.sql-reference,
+.plan-reference__header,
 .plan-editor__header {
   justify-content: space-between;
 }
 
-.input-workspace__header {
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.input-workspace__header h1 {
+.input-intro h1 {
+  max-width: 24ch;
   margin: 0;
   font-size: var(--text-page-title);
   line-height: var(--leading-page-title);
   letter-spacing: var(--tracking-page-title);
+  text-wrap: balance;
 }
 
-.input-help,
+.input-intro__description {
+  max-width: 42ch;
+  margin: calc(var(--panel-gap) / 2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-copy);
+}
+
 .copy-sql,
 .plan-editor button:not(.el-button) {
   min-height: 34px;
@@ -50,25 +54,21 @@
   cursor: pointer;
 }
 
-.input-help {
-  padding-inline: 0;
-  color: var(--primary);
-}
-
-.input-help[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-
-.input-help:hover,
 .plan-reference a:hover {
   color: var(--primary-hover);
 }
 
 .plan-reference {
-  padding: 4px 0 var(--panel-gap);
+  margin-top: calc(var(--panel-gap) * 1.5);
   font-size: var(--text-small);
   line-height: 1.6;
   color: var(--ink-muted);
+}
+
+.plan-reference h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-component-title);
 }
 
 .plan-reference p {
@@ -77,14 +77,10 @@
 
 .sql-reference {
   margin: 8px 0;
-  padding: 10px 8px 10px var(--panel-padding);
+  padding: 10px var(--panel-padding);
+  color: var(--ink);
   background: var(--code-surface);
   border-radius: var(--control-radius);
-}
-
-.sql-reference pre {
-  margin: 0;
-  color: var(--ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -93,6 +89,12 @@
   color: var(--primary);
   margin-right: 12px;
   text-underline-offset: 3px;
+}
+
+.input-intro__privacy {
+  margin: var(--panel-gap) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-label);
 }
 
 .input-execution-warning,
@@ -123,7 +125,7 @@
 
 .parse-error {
   margin: 0;
-  padding: 10px var(--panel-padding);
+  padding: 8px var(--panel-padding);
   color: var(--danger);
   background: var(--danger-soft);
   overflow-wrap: anywhere;
@@ -132,22 +134,17 @@
 .plan-editor {
   border: 1px solid var(--border-strong);
   border-radius: var(--panel-radius);
-  background: var(--editor-chrome);
+  background: var(--surface);
 }
 
 .plan-editor__header {
-  min-height: 48px;
-  padding: 4px 12px 4px var(--panel-padding);
-  border-bottom: 1px solid var(--border);
+  padding: 4px var(--panel-padding);
+  white-space: nowrap;
 }
 
 .plan-editor__header h2 {
   margin: 0;
-  font: var(--weight-control) var(--text-small) var(--font-code);
-}
-
-.plan-editor__header h2 svg {
-  color: var(--ink-muted);
+  font-size: var(--text-component-title);
 }
 
 .copy-sql:hover,
@@ -157,14 +154,29 @@
 }
 
 .code-editor {
-  --gutter: 58px;
+  --gutter: 48px;
   --line-height: 24px;
+  --editor-padding: 16px;
+  --editor-min-height: 192px;
+  --editor-max-height: clamp(240px, calc(100dvh - 280px), 560px);
+  --editor-empty-height: 160px;
   position: relative;
   display: grid;
-  height: clamp(300px, calc(100dvh - 412px), 580px);
+  overflow: hidden;
+  height: clamp(
+    var(--editor-min-height),
+    calc(var(--line-height) * var(--editor-lines) + var(--editor-padding) * 2 + var(--line-height)),
+    var(--editor-max-height)
+  );
   grid-template-columns: var(--gutter) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  border-block: 1px solid var(--border);
   background: var(--code-surface);
+}
+
+.code-editor--empty {
+  --gutter: 0px;
+  height: var(--editor-empty-height);
 }
 
 .code-editor:focus-within,
@@ -182,7 +194,7 @@
   inset: 0 auto 0 0;
   width: var(--gutter);
   overflow: hidden;
-  padding: 16px 8px 0 0;
+  padding: var(--editor-padding) 8px 0 0;
   border-right: 1px solid var(--border);
   color: var(--ink-faint);
   font: var(--text-label)/var(--line-height) var(--font-code);
@@ -202,7 +214,7 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 16px var(--panel-padding);
+  padding: var(--editor-padding) var(--panel-padding);
   border: 0;
   outline: 0;
   resize: none;
@@ -240,7 +252,8 @@
 }
 
 .code-editor__textarea::placeholder {
-  color: var(--ink-faint);
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
 }
 
 .json-key {
@@ -256,14 +269,18 @@
 }
 
 .plan-editor__actions {
-  padding: 10px 12px 10px var(--panel-padding);
-  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+  padding: 6px var(--panel-padding);
 }
 
-.plan-editor__actions p {
-  margin: 0 auto 0 0;
-  font-size: var(--text-label);
-  color: var(--ink-muted);
+.plan-editor__actions .plan-analyze {
+  min-height: 36px;
+  padding-inline: 12px;
+  font-size: var(--text-small);
+}
+
+.plan-analyze svg {
+  color: var(--primary);
 }
 
 .input-recents {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { PhCaretDown, PhWarningCircle } from '@phosphor-icons/vue'
+import { computed } from 'vue'
+import { PhWarningCircle } from '@phosphor-icons/vue'
 import type { RecentPlan } from '../composables/useRecentPlans'
 import { getPlanExamples } from '../data/planData'
 import { useI18n } from '../i18n'
@@ -22,42 +22,34 @@ const emit = defineEmits<{
 const model = defineModel<string>({ required: true })
 const { t } = useI18n()
 const planExamples = computed(getPlanExamples)
-const showReference = ref(false)
 </script>
 
 <template>
   <main class="input-screen">
     <div class="input-workspace">
-      <header class="input-workspace__header">
-        <h1 id="input-title">{{ t('input.title') }}</h1>
-        <button
-          type="button"
-          class="input-help"
-          aria-controls="plan-reference"
-          :aria-expanded="showReference"
-          @click="showReference = !showReference"
-        >
-          {{ t('input.howToJson') }}
-          <PhCaretDown :size="14" weight="bold" aria-hidden="true" />
-        </button>
-      </header>
-
-      <PlanReference v-show="showReference" id="plan-reference" />
-
-      <div class="input-execution-warning" role="note">
-        <PhWarningCircle :size="17" weight="bold" aria-hidden="true" />
-        <p><strong>{{ t('input.warningTitle') }}</strong> {{ t('input.warningText') }}</p>
+      <div class="input-intro">
+        <h1>{{ t('input.title') }}</h1>
+        <p class="input-intro__description">{{ t('input.description') }}</p>
+        <PlanReference />
+        <p class="input-intro__privacy">{{ t('input.localDetail') }}</p>
       </div>
 
-      <PlanJsonEditor
-        v-model="model"
-        :error="error"
-        :loading="loading"
-        :examples="planExamples"
-        @analyze="emit('analyze')"
-      />
+      <div class="input-workspace__main">
+        <div class="input-execution-warning" role="note">
+          <PhWarningCircle :size="17" weight="bold" aria-hidden="true" />
+          <p><strong>{{ t('input.warningTitle') }}</strong> {{ t('input.warningText') }}</p>
+        </div>
 
-      <RecentPlanList v-if="recentPlans.length" :plans="recentPlans" @open="emit('openRecentPlan', $event)" />
+        <PlanJsonEditor
+          v-model="model"
+          :error="error"
+          :loading="loading"
+          :examples="planExamples"
+          @analyze="emit('analyze')"
+        />
+
+        <RecentPlanList v-if="recentPlans.length" :plans="recentPlans" @open="emit('openRecentPlan', $event)" />
+      </div>
     </div>
   </main>
 </template>

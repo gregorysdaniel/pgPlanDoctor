@@ -73,6 +73,20 @@
     gap: 3px;
   }
 
+  .input-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--panel-gap);
+  }
+
+  .input-intro h1,
+  .input-intro__description {
+    max-width: none;
+  }
+
+  .input-intro h1 {
+    text-wrap: wrap;
+  }
+
   .input-recents__list button {
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 5px 12px;
@@ -138,7 +152,6 @@
 
   .pg-plan-doctor .el-button,
   .el-dropdown-menu__item,
-  .input-help,
   .plan-reference a {
     min-height: 44px;
   }
@@ -149,12 +162,7 @@
   }
 
   .input-workspace {
-    padding: 12px 0 24px;
-  }
-
-  .input-workspace__header {
-    gap: 0 10px;
-    margin-bottom: 6px;
+    padding: calc(var(--panel-gap) * 1.5) 0 calc(var(--panel-gap) * 2);
   }
 
   .plan-editor__tools {
@@ -162,13 +170,17 @@
   }
 
   .plan-editor__header {
-    padding: 4px 6px 4px var(--panel-padding);
     gap: 4px;
   }
 
+  .code-editor:not(.code-editor--empty) {
+    --gutter: 40px;
+  }
+
   .code-editor {
-    --gutter: 46px;
-    height: clamp(260px, calc(100dvh - 474px), 440px);
+    --editor-min-height: 164px;
+    --editor-max-height: clamp(220px, 45dvh, 440px);
+    --editor-empty-height: 124px;
   }
 
   .code-editor__mirror pre,
@@ -183,19 +195,16 @@
     gap: 0;
   }
 
-  .language-menu-button svg,
-  .plan-import span {
+  .language-menu-button svg {
     display: none;
   }
 
-  .plan-editor__actions {
-    justify-content: flex-end;
-    padding: 8px;
-    flex-wrap: wrap;
+  .plan-editor__header button:not(.el-button) {
+    padding-inline: 6px;
   }
 
-  .plan-editor__actions p {
-    flex-basis: 100%;
+  .plan-editor__tools {
+    gap: 0;
   }
 
   .input-recents__list button {
@@ -286,18 +295,6 @@
   .glossary-page,
   .project-info {
     padding-block: 20px 40px;
-  }
-
-  .learning-article__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .reference-index {
-    position: static;
-  }
-
-  .learning-article__layout .reference-index {
-    display: none;
   }
 
   .glossary-header {
@@ -410,13 +407,18 @@
   }
 }
 
+@media (max-width: 384px) {
+  .plan-import span {
+    display: none;
+  }
+}
+
 @media (max-width: 365px) {
   .header-nav__link {
     font-size: var(--text-label);
   }
 
   .plan-editor button.plan-example-button {
-    padding-inline: 6px;
     font-size: var(--text-label);
   }
 }
