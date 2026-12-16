@@ -23,6 +23,7 @@
   min-width: 0;
   grid-template-rows: auto minmax(0, 1fr);
   border-left: 1px solid var(--border);
+  background: var(--graph-canvas);
 }
 
 .graph-pane__header,
@@ -38,6 +39,7 @@
   justify-content: space-between;
   padding: 0 12px 0 20px;
   border-bottom: 1px solid var(--border);
+  background: var(--graph-toolbar);
   color: var(--ink-muted);
 }
 

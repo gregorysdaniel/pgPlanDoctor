@@ -1,5 +1,7 @@
 export const ptBR = {
   'language.label': 'Idioma',
+  'theme.useLight': 'Usar tema claro',
+  'theme.useDark': 'Usar tema escuro',
   'language.portuguese': 'Português',
   'language.english': 'English',
   'nav.learn': 'Aprender',
@@ -20,6 +22,8 @@ export const ptBR = {
 
 export const en: typeof ptBR = {
   'language.label': 'Language',
+  'theme.useLight': 'Use light theme',
+  'theme.useDark': 'Use dark theme',
   'language.portuguese': 'Português',
   'language.english': 'English',
   'nav.learn': 'Learn',

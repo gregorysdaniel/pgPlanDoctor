@@ -25,6 +25,7 @@ Consulte o `README.md` para execução e publicação e `docs/architecture.md` p
 - `src/components/`: componentes da interface.
 - `src/composables/usePlanSession.ts`: plano e entrada da sessão.
 - `src/composables/useRecentPlans.ts`: histórico local.
+- `src/composables/useTheme.ts`: tema escolhido.
 - `src/i18n/index.ts`: estado do idioma e tradução.
 - `src/i18n/messages/`: mensagens dos dois idiomas por área.
 - `src/content/`: artigos e glossário nos dois idiomas.
@@ -76,7 +77,8 @@ Apresente evidência, interpretação, próximo passo e forma de validação sep
 
 ## Interface
 
-- Preserve o tema escuro único, a composição compacta e as superfícies planas.
+- Mantenha os temas escuro e claro, a composição compacta e as superfícies planas. O escuro é o padrão; a troca é manual, pelo cabeçalho, fica salva no navegador e não segue o sistema operacional.
+- Defina cada cor como token nos dois temas em `src/styles/base.css`. Não use cores fixas nos módulos de estilo, e mantenha o texto com contraste de pelo menos 4,5:1 em ambos.
 - Reutilize os tokens de `src/styles/base.css` para cores, espaçamento, tipografia e dimensões. Edite o módulo da área afetada e confira as regras em `src/styles/responsive.css`.
 - Use fonte de sistema na interface, Poppins na marca e JetBrains Mono em código e dados técnicos.
 - Mantenha o contêiner compartilhado de até 1360 px nas páginas; a análise aproveita a largura disponível.

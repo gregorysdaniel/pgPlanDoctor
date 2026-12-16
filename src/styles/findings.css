@@ -161,8 +161,14 @@
   cursor: pointer;
 }
 
-.analysis-tip-list button:hover {
-  background: var(--surface-raised);
+.analysis-tip-list li:last-child button {
+  border-bottom: 0;
+}
+
+.analysis-tip-list button:hover,
+.analysis-tip-list button:focus-visible {
+  background: var(--surface-hover);
+  outline-offset: -3px;
 }
 
 .analysis-tip-list strong {
@@ -259,8 +265,9 @@
   cursor: pointer;
 }
 
-.analysis-node-tips button:hover {
-  background: var(--surface-raised);
+.analysis-node-tips button:hover,
+.analysis-node-tips button:focus-visible {
+  background: var(--surface-hover);
 }
 
 .analysis-node-tips button[aria-pressed='true'] {
@@ -320,6 +327,7 @@
 }
 
 .analysis-tip-detail__links .el-link {
+  --el-link-hover-text-color: var(--primary-hover);
   justify-content: flex-start;
   font-size: 12px;
   line-height: 1.5;
