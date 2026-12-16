@@ -1,5 +1,4 @@
 export const ptBR = {
-  'learning.onPage': 'Neste guia',
   'learning.title': 'Guias de execução',
   'learning.lead': 'Do planejamento da consulta à validação de uma hipótese de desempenho no PostgreSQL 17.',
   'learning.contents': 'Guias',
@@ -24,7 +23,6 @@ export const ptBR = {
 }
 
 export const en: typeof ptBR = {
-  'learning.onPage': 'On this page',
   'learning.title': 'Execution plan guides',
   'learning.lead': 'Follow a query from planning to performance testing in PostgreSQL 17.',
   'learning.contents': 'Guides',

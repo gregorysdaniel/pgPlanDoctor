@@ -30,12 +30,12 @@ A marca usa Poppins. A interface usa a fonte do sistema. JetBrains Mono distingu
 
 ## O que aparece em cada momento
 
-**Entrada.** O aviso de execução fica acima do editor. Importar um arquivo e carregar um exemplo são ações do campo. O comando SQL e a explicação de como obter o JSON ficam disponíveis sob demanda. Um campo vazio mostra uma instrução curta. A numeração e o destaque de sintaxe representam a entrada real. Quando há histórico, cada linha permite reconhecer e reabrir um plano.
+**Entrada.** A apresentação, o comando SQL e as instruções para obter o JSON ficam ao lado do editor. O aviso de execução fica acima do editor. Importar um arquivo e carregar um exemplo são ações do campo. O editor vazio tem altura compacta. Com conteúdo, cresce conforme a quantidade de linhas até o limite da área de edição. A numeração e o destaque de sintaxe representam a entrada real. Quando há histórico, cada linha permite reconhecer e reabrir um plano.
 
-**Análise.** A árvore conserva o fluxo da esquerda para a direita e os pontos de atenção ficam à esquerda no desktop. As métricas de um operador aparecem junto dele. O detalhe de um achado separa evidência, interpretação, próximo passo e validação. O espaço de navegação da árvore permanece livre de decoração.
+**Análise.** A árvore conserva o fluxo da esquerda para a direita e os pontos de atenção ficam à esquerda. As métricas de um operador aparecem junto dele. O detalhe de um achado separa evidência, interpretação, próximo passo e validação. O espaço de navegação da árvore permanece livre de decoração.
 
-**Consulta.** Guias explicam procedimentos. O glossário permite buscar termos. A página Sobre concentra as regras, os limiares, os limites da análise e o benchmark. No celular, o conteúdo principal continua acessível antes de listas auxiliares extensas.
+**Consulta.** Guias explicam procedimentos. O glossário permite buscar termos. A página Sobre concentra as regras, os limiares, os limites da análise e o benchmark.
 
 ## Critério de revisão
 
-Para cada elemento permanente, a pergunta é qual ação, comparação ou risco ficaria mais difícil de perceber sem ele. Uma informação útil apenas na primeira visita pode ficar em uma ajuda expansível. Um contador que repete a lista ou um exemplo que parece uma entrada real pode sair. A revisão inclui os dois temas, os dois idiomas, foco visível, alvos de toque de 44 px no celular e movimento reduzido.
+Para cada elemento permanente, a pergunta é qual ação, comparação ou risco ficaria mais difícil de perceber sem ele. Uma informação útil apenas na primeira visita pode ficar em uma ajuda expansível. Um contador que repete a lista ou um exemplo que parece uma entrada real pode sair. A revisão inclui os dois temas, os dois idiomas, foco visível e movimento reduzido.

@@ -24,19 +24,21 @@ onBeforeUnmount(() => clearTimeout(timeout))
 </script>
 
 <template>
-  <aside class="plan-reference">
-    <p>{{ t('input.sqlHint') }}</p>
-    <div class="sql-reference">
-      <pre ref="sql"><code>EXPLAIN (ANALYZE, FORMAT JSON)
-SELECT * FROM orders WHERE customer_id = 42;</code></pre>
+  <section class="plan-reference" aria-labelledby="plan-reference-title">
+    <header class="plan-reference__header">
+      <h2 id="plan-reference-title">{{ t('input.howToJson') }}</h2>
       <button type="button" class="copy-sql" :aria-label="t('input.copy')" :title="t('input.copy')" @click="copySql">
         <PhCheck v-if="copyStatus === 'copied'" :size="18" aria-hidden="true" />
         <PhCopy v-else :size="18" aria-hidden="true" />
       </button>
-    </div>
+    </header>
+    <p>{{ t('input.sqlHint') }}</p>
+    <pre ref="sql" class="sql-reference"><code>EXPLAIN (ANALYZE, FORMAT JSON)
+SELECT * FROM orders
+WHERE customer_id = 42;</code></pre>
     <RouterLink :to="{ name: 'learning-article', params: { slug: 'como-gerar-e-percorrer-um-plano' } }">
       {{ t('input.guide') }}
     </RouterLink>
     <span role="status">{{ copyStatus ? t('input.' + copyStatus) : '' }}</span>
-  </aside>
+  </section>
 </template>

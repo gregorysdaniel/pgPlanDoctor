@@ -6,7 +6,7 @@ Visualizador de planos de execução do PostgreSQL. A aplicação lê a saída J
 
 ## Gerar e carregar um plano
 
-Para explorar a interface sem acessar um banco, escolha **Carregar exemplo** e depois **Analisar plano**. Para analisar uma consulta própria, abra **Como obter o JSON** e copie o comando. Substitua o `SELECT` abaixo pela consulta que deseja medir e execute o comando no PostgreSQL.
+Para explorar a interface sem acessar um banco, selecione um plano em **Exemplos** e depois clique em **Analisar plano**. Para analisar uma consulta própria, copie o comando em **Como obter o JSON**. Substitua o `SELECT` abaixo pela consulta que deseja medir e execute o comando no PostgreSQL.
 
 **Atenção** — A opção `ANALYZE` executa a instrução. Revise comandos que alteram dados antes de gerar o plano.
 
@@ -15,7 +15,7 @@ EXPLAIN (ANALYZE, FORMAT JSON)
 SELECT * FROM orders WHERE customer_id = 42;
 ```
 
-1. Cole a saída JSON no editor ou use **Importar JSON** para abrir um arquivo local.
+1. Cole a saída JSON no editor ou use **Importar** para abrir um arquivo local.
 2. Clique em **Analisar plano** ou pressione `Ctrl + Enter` no editor (`⌘ + Enter` no macOS).
 3. Percorra a árvore da esquerda para a direita. Clique em um operador ou use Enter ou Espaço para consultar linhas, tempos, loops e custos. As abas de condições, buffers e saída aparecem conforme os campos disponíveis.
 4. Selecione um ponto de atenção para centralizar o operador e consultar as medições, a interpretação, a ação sugerida e a forma de validação.

@@ -20,7 +20,6 @@
   --surface-subtle: #25282e;
   --surface-raised: #202329;
   --surface-hover: var(--surface-raised);
-  --editor-chrome: var(--surface);
   --graph-toolbar: var(--page);
   --graph-canvas: var(--page);
   --code-surface: #121418;
@@ -70,7 +69,6 @@
   --surface-subtle: #eaf0f6;
   --surface-raised: var(--surface);
   --surface-hover: #f0f6ff;
-  --editor-chrome: #f3f6fa;
   --graph-toolbar: var(--surface);
   --graph-canvas: #eff3f8;
   --code-surface: #f0f4f8;

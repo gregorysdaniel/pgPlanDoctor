@@ -79,7 +79,7 @@ Apresente evidência, interpretação, próximo passo e forma de validação sep
 
 - Mantenha os temas escuro e claro, a composição compacta e as superfícies planas. O escuro é o padrão; a troca é manual, pelo cabeçalho, fica salva no navegador e não segue o sistema operacional.
 - Defina cada cor como token nos dois temas em `src/styles/base.css`. Não use cores fixas nos módulos de estilo, e mantenha o texto com contraste de pelo menos 4,5:1 em ambos.
-- Reutilize os tokens de `src/styles/base.css` para cores, espaçamento, tipografia e dimensões. Edite o módulo da área afetada e confira as regras em `src/styles/responsive.css`.
+- Reutilize os tokens de `src/styles/base.css` para cores, espaçamento, tipografia e dimensões. Edite o módulo da área afetada.
 - Use fonte de sistema na interface, Poppins na marca e JetBrains Mono em código e dados técnicos.
 - Mantenha o contêiner compartilhado de até 1360 px nas páginas; a análise aproveita a largura disponível.
 - Use azul para ações, foco e seleção; laranja para pontos de atenção; vermelho para erros.
@@ -87,7 +87,6 @@ Apresente evidência, interpretação, próximo passo e forma de validação sep
 - Use Phosphor Icons e os componentes do Element Plus já adotados, com os tokens do projeto.
 - Escreva textos que expliquem entradas, métricas, evidências, ações ou limites concretos.
 - Preserve rótulos acessíveis, foco visível, navegação por teclado, contraste e suporte a movimento reduzido.
-- Mantenha controles essenciais com alvos de toque de pelo menos 44 px no celular.
 
 ### Entrada
 
@@ -114,7 +113,7 @@ Na página Sobre, preserve a descrição do processamento local, as condições 
 - Use Node.js 22.12 ou superior. O workflow de publicação usa Node.js 24.
 - Execute `npm run build` e `git diff --check` após as alterações.
 - Ao alterar o domínio, confira os exemplos e os casos afetados, incluindo zeros, campos ausentes e múltiplos achados.
-- Para alterações visuais, confira desktop, tablet e celular, além de foco, abas, expansão e zoom quando afetados.
+- Para alterações visuais, confira a interface no desktop e verifique foco, abas, expansão e zoom quando afetados.
 - O projeto não possui um script de testes automatizados. Não declare testes que não foram executados.
 - Preserve o build estático, o roteamento por hash e o suporte ao caminho base do GitHub Pages.
 - `VITE_FEEDBACK_FORM_URL` e `VITE_BENCHMARK_GITHUB_URL` são opcionais; os links padrão funcionam com valores ausentes ou vazios.
