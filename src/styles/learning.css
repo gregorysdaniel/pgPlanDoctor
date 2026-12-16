@@ -89,9 +89,10 @@
   transition: color 140ms ease, background-color 140ms ease;
 }
 
-.learning-path li a:hover {
+.learning-path li a:hover,
+.learning-path li a:focus-visible {
   color: var(--primary);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  background: var(--surface-hover);
 }
 
 .learning-path__article-icon {
@@ -337,12 +338,12 @@
 }
 
 .learning-callout--attention {
-  border-left-color: var(--attention);
+  border-left-color: var(--attention-mark);
   background: transparent;
 }
 
 .learning-callout--attention > svg {
-  color: var(--attention);
+  color: var(--attention-mark);
 }
 
 .learning-references {
@@ -430,9 +431,10 @@
   text-decoration: none;
 }
 
-.learning-pagination > a:hover {
+.learning-pagination > a:hover,
+.learning-pagination > a:focus-visible {
   color: var(--primary);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  background: var(--surface-hover);
 }
 
 .learning-pagination__next {

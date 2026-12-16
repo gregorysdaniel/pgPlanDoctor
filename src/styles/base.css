@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
   font-family: var(--font-ui);
-  color: #eceef1;
-  background: #18191b;
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
@@ -19,28 +19,34 @@
   --surface: #1f2023;
   --surface-subtle: #25282e;
   --surface-raised: #202329;
+  --surface-hover: var(--surface-raised);
+  --editor-chrome: var(--surface);
+  --graph-toolbar: var(--page);
+  --graph-canvas: var(--page);
   --code-surface: #121418;
 
   --ink: #eceef1;
   --ink-muted: #b5beca;
   --ink-faint: #929caa;
+  --ink-accent: var(--ink);
 
   --border: #383b40;
   --border-strong: #484e58;
-  --pattern: #272a2f;
 
   --primary: #91b4e6;
   --primary-hover: #b2cdf4;
   --primary-soft: #242f40;
   --button-primary: #4d6f9f;
-  --button-primary-hover: #587bad;
+  --button-primary-hover: #5477a8;
   --button-primary-active: #425f88;
   --button-primary-text: #ffffff;
+  --time-track: #484e58;
   --time-low: #77818e;
   --time-medium: #6f89ad;
   --time-high: #7898ca;
   --time-dominant: #a2b9dd;
   --attention: #edaf6c;
+  --attention-mark: var(--attention);
   --attention-soft: #382b20;
   --danger: #f08088;
   --danger-soft: #3c242a;
@@ -51,6 +57,57 @@
 
   --shadow-button: none;
   --shadow-raised: 0 8px 20px rgba(5, 8, 14, 0.22);
+  --mask: rgba(5, 8, 14, 0.72);
+  --mask-light: rgba(5, 8, 14, 0.42);
+}
+
+/* Tema claro: mesmos papéis de cor, com contraste de texto de pelo menos 4,5:1. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --page: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #eaf0f6;
+  --surface-raised: var(--surface);
+  --surface-hover: #f0f6ff;
+  --editor-chrome: #f3f6fa;
+  --graph-toolbar: var(--surface);
+  --graph-canvas: #eff3f8;
+  --code-surface: #f0f4f8;
+
+  --ink: #162238;
+  --ink-muted: #42536a;
+  --ink-faint: #586880;
+  --ink-accent: var(--primary);
+
+  --border: #d8e0eb;
+  --border-strong: #afbed1;
+
+  --primary: #175bb8;
+  --primary-hover: #104790;
+  --primary-soft: #e4efff;
+  --button-primary: #1d61c2;
+  --button-primary-hover: #174fa3;
+  --button-primary-active: #123f84;
+  --button-primary-text: #ffffff;
+  --time-track: #dce4ef;
+  --time-low: #748195;
+  --time-medium: #587ca9;
+  --time-high: #376bb2;
+  --time-dominant: #17539f;
+  --attention: #a34706;
+  --attention-mark: #cc5b0a;
+  --attention-soft: #fff3e4;
+  --danger: #b42335;
+  --danger-soft: #fff0f1;
+  --success: #146b48;
+  --success-soft: #e7f7ef;
+  --information: var(--ink-muted);
+  --information-soft: var(--surface-subtle);
+
+  --shadow-raised: 0 6px 20px rgba(22, 34, 56, 0.1);
+  --mask: rgba(20, 25, 35, 0.45);
+  --mask-light: rgba(20, 25, 35, 0.25);
 }
 
 * {
@@ -102,6 +159,11 @@ select:focus-visible,
 [tabindex="0"]:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
+}
+
+.el-dropdown-menu__item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 code,
@@ -190,8 +252,8 @@ pre {
   --el-disabled-bg-color: var(--surface-subtle);
   --el-disabled-border-color: var(--border);
   --el-disabled-text-color: var(--ink-faint);
-  --el-mask-color: rgba(5, 8, 14, 0.72);
-  --el-mask-color-extra-light: rgba(5, 8, 14, 0.42);
+  --el-mask-color: var(--mask);
+  --el-mask-color-extra-light: var(--mask-light);
   --el-box-shadow-light: var(--shadow-raised);
   --el-font-family: var(--font-ui);
 }

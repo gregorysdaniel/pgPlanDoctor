@@ -13,6 +13,7 @@ O Vue Router controla qual página está visível, o histórico de navegação, 
 ```text
 App.vue
 ├── AppHeader.vue
+│   ├── ThemeSwitcher.vue
 │   └── LanguageSwitcher.vue
 └── RouterView
     ├── PlanInputView.vue
@@ -49,7 +50,7 @@ O histórico por hash permite abrir e atualizar essas URLs sem exigir que o serv
 
 `PlanInputView.vue` converte o JSON e abre a rota de análise somente depois de obter um `PlanNode` válido. A rota `#/analise` também possui uma guarda: quando nenhum plano foi carregado na sessão, o acesso direto volta para a entrada.
 
-O arquivo `styles.css` define a ordem da cascata. O tema escuro e os estilos compartilhados do Element Plus ficam em `styles/base.css`. Os módulos de cada área vêm em seguida. O arquivo `styles/responsive.css` reúne os ajustes finais por tamanho de tela e preferência de movimento reduzido.
+O arquivo `styles.css` define a ordem da cascata. Os tokens dos temas escuro e claro e os estilos compartilhados do Element Plus ficam em `styles/base.css`; o tema claro redefine os mesmos tokens em `:root[data-theme="light"]`. `composables/useTheme.ts` guarda a escolha no `localStorage` e aplica o atributo `data-theme`, e um script em `index.html` aplica o tema salvo antes da primeira pintura. Os módulos de cada área vêm em seguida. O arquivo `styles/responsive.css` reúne os ajustes finais por tamanho de tela e preferência de movimento reduzido.
 
 O idioma fica em `i18n/index.ts`. Cada módulo em `i18n/messages/` reúne as traduções de uma área. O TypeScript verifica se as chaves em inglês correspondem às do português. A aplicação aceita `pt-BR` e `en`, usa a preferência persistida ou o idioma do navegador e atualiza o atributo `lang`, os metadados e os formatos de número e data. As URLs e os slugs permanecem estáveis nos dois idiomas.
 
@@ -106,3 +107,4 @@ O feedback é coletado em um [Google Forms externo](https://docs.google.com/form
 - [001 — Processamento local dos planos](decisions/001-local-processing.md)
 - [002 — Separação entre o plano e a árvore visual](decisions/002-tree-layout.md)
 - [003 — Heurísticas locais e validação no banco](decisions/003-heuristics.md)
+- [004 — Temas escuro e claro](decisions/004-themes.md)

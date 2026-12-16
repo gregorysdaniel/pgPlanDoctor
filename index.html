@@ -17,6 +17,8 @@
             : (navigator.language.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en')
 
           document.documentElement.lang = locale
+          document.documentElement.dataset.theme =
+            localStorage.getItem('pg-plan-doctor-theme') === 'light' ? 'light' : 'dark'
         } catch {}
       })()
     </script>

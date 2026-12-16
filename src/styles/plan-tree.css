@@ -93,11 +93,11 @@
 }
 
 .plan-node__attention-rail {
-  fill: var(--attention);
+  fill: var(--attention-mark);
 }
 
 .plan-node__attention-icon {
-  color: var(--attention);
+  color: var(--attention-mark);
 }
 
 .plan-node__rows,
@@ -125,7 +125,7 @@
 }
 
 .plan-node__time-track {
-  fill: var(--border-strong);
+  fill: var(--time-track);
 }
 
 .plan-node__time-value--low {
@@ -273,9 +273,15 @@
   color: var(--ink);
 }
 
+.plan-node-inspector__toggle:focus-visible,
+.plan-node-inspector__tabs button:focus-visible {
+  outline-offset: -2px;
+  outline-width: 2px;
+}
+
 .plan-node-inspector__tabs button[aria-selected="true"] {
   border-bottom-color: var(--primary);
-  color: var(--ink);
+  color: var(--ink-accent);
   font-weight: var(--weight-control);
 }
 

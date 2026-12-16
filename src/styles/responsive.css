@@ -167,6 +167,7 @@
   }
 
   .pg-plan-doctor .el-button,
+  .el-dropdown-menu__item,
   .language-menu-button,
   .plan-example-button,
   .header-nav__link {
@@ -176,6 +177,11 @@
   .app-header__actions .el-button,
   .language-menu-button {
     min-width: 44px;
+  }
+
+  .theme-button {
+    width: 44px;
+    height: 44px;
   }
 
   .plan-editor__header {
