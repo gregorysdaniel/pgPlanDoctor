@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import pgPlanDoctorLogo from '../pg-plan-doctor-logo.png'
 import { useI18n } from '../i18n'
+import LanguageSwitcher from './LanguageSwitcher.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const { t } = useI18n()
 </script>
@@ -9,18 +11,15 @@ const { t } = useI18n()
   <header class="app-header">
     <div class="app-header__inner">
       <RouterLink class="brand" :to="{ name: 'input' }" aria-label="pgPlanDoctor">
-        <span class="brand__symbol" aria-hidden="true">
-          <img :src="pgPlanDoctorLogo" alt="" />
-        </span>
-        <span class="brand__name">pgPlanDoctor</span>
+        <img :src="pgPlanDoctorLogo" width="28" height="28" alt="" />
+        <span>pgPlanDoctor</span>
       </RouterLink>
-
       <nav class="app-header__nav" :aria-label="t('nav.aria')">
         <slot name="nav" />
       </nav>
-
       <div class="app-header__actions">
-        <slot />
+        <LanguageSwitcher />
+        <ThemeSwitcher />
       </div>
     </div>
   </header>

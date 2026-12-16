@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhSidebarSimple } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhBracketsCurly, PhPlus, PhSidebarSimple, PhTreeStructure, PhWarning } from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { ElLink, ElPopover } from 'element-plus'
+import { ElButton, ElDialog, ElLink, ElPopover } from 'element-plus'
+import { useRouter } from 'vue-router'
 import PlanTree from './PlanTree.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
 import type { ExplainPlan, PlanNode } from '../domain/plan'
@@ -9,11 +10,14 @@ import { useI18n } from '../i18n'
 
 const props = defineProps<{
   plan: ExplainPlan
+  originalJson: string
 }>()
 
+const router = useRouter()
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
 
+const originalPlanVisible = ref(false)
 const tree = ref<InstanceType<typeof PlanTree> | null>(null)
 const toolsOpen = ref(true)
 const tools = ref<HTMLElement | null>(null)
@@ -115,7 +119,29 @@ async function toggleTools(): Promise<void> {
               <PhSidebarSimple :size="18" aria-hidden="true" />
               {{ formatInteger(tips.length) }}
             </button>
+            <PhTreeStructure class="graph-pane__icon" :size="19" aria-hidden="true" />
             <h1 id="graph-title">{{ t('analysis.flowTitle') }}</h1>
+          </template>
+          <template #actions>
+            <div class="graph-pane__actions">
+              <ElButton
+                :aria-label="t('actions.viewOriginalJson')"
+                :title="t('actions.viewOriginalJson')"
+                @click="originalPlanVisible = true"
+              >
+                <PhBracketsCurly :size="16" weight="bold" aria-hidden="true" />
+                <span>{{ t('actions.viewJson') }}</span>
+              </ElButton>
+              <ElButton
+                type="primary"
+                :aria-label="t('actions.analyzeAnotherPlan')"
+                :title="t('actions.analyzeAnotherPlan')"
+                @click="router.push({ name: 'input' })"
+              >
+                <PhPlus :size="16" weight="bold" aria-hidden="true" />
+                <span>{{ t('actions.newPlan') }}</span>
+              </ElButton>
+            </div>
           </template>
         </PlanTree>
       </section>
@@ -138,6 +164,7 @@ async function toggleTools(): Promise<void> {
             {{ t('analysis.backToTips') }}
           </button>
           <div v-else class="analysis-tools__title-row">
+            <PhWarning :size="18" aria-hidden="true" />
             <h2>{{ t('analysis.toolsTitle') }}</h2>
             <span class="analysis-tips__count">{{ formatInteger(tips.length) }}</span>
           </div>
@@ -282,4 +309,14 @@ async function toggleTools(): Promise<void> {
       </aside>
     </div>
   </main>
+
+  <ElDialog
+    v-model="originalPlanVisible"
+    class="original-plan-dialog"
+    :title="t('dialog.originalPlan')"
+    :teleported="false"
+    width="min(860px, calc(100% - 32px))"
+  >
+    <pre>{{ originalJson }}</pre>
+  </ElDialog>
 </template>

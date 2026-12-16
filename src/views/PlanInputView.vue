@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PlanInput from '../components/PlanInput.vue'
 import type { RecentPlan } from '../composables/useRecentPlans'
@@ -12,10 +13,7 @@ const { explainInput, loadedPlan, parseError } = usePlanSession()
 const { recentPlans, addRecentPlan } = useRecentPlans()
 const { t } = useI18n()
 
-function useExample(source: string): void {
-  explainInput.value = source
-  parseError.value = null
-}
+watch(explainInput, () => { parseError.value = null }, { flush: 'sync' })
 
 async function analyzePlan(): Promise<void> {
   if (!explainInput.value.trim()) return
@@ -56,6 +54,5 @@ async function openRecentPlan(recentPlan: RecentPlan): Promise<void> {
     :recent-plans="recentPlans"
     @analyze="analyzePlan"
     @open-recent-plan="openRecentPlan"
-    @use-example="useExample"
   />
 </template>

@@ -1,7 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { watch } from 'vue'
 import LearningIndex from '../components/LearningIndex.vue'
-import Glossary from '../components/Glossary.vue'
 import ProjectInfo from '../components/ProjectInfo.vue'
 import { usePlanSession } from '../composables/usePlanSession'
 import { findLearningArticle } from '../content/learningContent'
@@ -16,7 +15,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
-    if (to.hash) return { el: to.hash, top: 72, behavior: 'smooth' }
+    if (to.hash) return { el: to.hash, top: 72, behavior: 'auto' }
     return { top: 0 }
   },
   routes: [
@@ -42,8 +41,8 @@ export const router = createRouter({
     {
       path: '/aprender/glossario',
       name: 'glossary',
-      component: Glossary,
-      meta: { titleKey: 'title.glossary', section: 'learning' },
+      component: () => import('../components/Glossary.vue'),
+      meta: { titleKey: 'title.glossary', section: 'glossary' },
     },
     {
       path: '/aprender/:slug',

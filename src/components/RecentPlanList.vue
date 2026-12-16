@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ElButton } from 'element-plus'
+import { PhCaretRight } from '@phosphor-icons/vue'
+import { computed } from 'vue'
 import { formatRecentPlanTitle, type RecentPlan } from '../composables/useRecentPlans'
 import { useI18n } from '../i18n'
 
@@ -33,30 +34,24 @@ function isSameCalendarDay(first: Date, second: Date): boolean {
     && first.getDate() === second.getDate()
 }
 
-function formatPlanSummary(plan: RecentPlan): string {
-  const operators = t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', { count: plan.nodeCount })
-  const attention = plan.attentionCount === 0
-    ? t('input.attention.none')
-    : t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', { count: plan.attentionCount })
-  return `${operators} · ${attention}`
-}
+const number = computed(() => new Intl.NumberFormat(locale.value))
 </script>
 
 <template>
   <section class="input-recents" aria-labelledby="recent-plans-title">
     <h2 id="recent-plans-title">{{ t('input.recentTitle') }}</h2>
-    <ul v-if="plans.length" id="recent-plan-items" class="input-recents__list">
+    <ul id="recent-plan-items" class="input-recents__list">
       <li v-for="plan in plans" :key="plan.id">
-        <div class="input-recents__description">
+        <button type="button" :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
           <strong>{{ formatRecentPlanTitle(plan) }}</strong>
-          <span>{{ formatPlanSummary(plan) }}</span>
-        </div>
-        <time :datetime="plan.analyzedAt">{{ formatAnalyzedAt(plan.analyzedAt) }}</time>
-        <ElButton :aria-label="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
-          {{ t('input.openPlan') }}
-        </ElButton>
+          <span>{{ t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', { count: number.format(plan.nodeCount) }) }}</span>
+          <span :class="{ 'recent-attention': plan.attentionCount }">
+            {{ t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', { count: number.format(plan.attentionCount) }) }}
+          </span>
+          <time :datetime="plan.analyzedAt">{{ formatAnalyzedAt(plan.analyzedAt) }}</time>
+          <PhCaretRight :size="15" aria-hidden="true" />
+        </button>
       </li>
     </ul>
-    <p v-if="!plans.length" class="input-recents__empty">{{ t('input.noRecent') }}</p>
   </section>
 </template>

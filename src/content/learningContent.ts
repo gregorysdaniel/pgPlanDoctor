@@ -59,7 +59,7 @@ const portugueseLearningArticles: LearningArticle[] = [
   {
     slug: 'da-consulta-ao-plano',
     title: 'Da consulta ao plano',
-    summary: 'Uma visão inicial das etapas de uma consulta e da relação entre planejamento e execução.',
+    summary: 'Identifique o papel do parser, do planner e do executor na escolha e na execução de um plano.',
     sections: [
       {
         id: 'visao-geral',
@@ -111,7 +111,7 @@ const portugueseLearningArticles: LearningArticle[] = [
   {
     slug: 'como-gerar-e-percorrer-um-plano',
     title: 'Como gerar e percorrer um plano',
-    summary: 'Uma introdução ao EXPLAIN, à saída JSON e às relações entre os nós de um plano.',
+    summary: 'Gere a saída JSON do EXPLAIN ANALYZE e siga o fluxo de linhas entre os operadores.',
     sections: [
       {
         id: 'explain-e-analyze',
@@ -132,9 +132,9 @@ const portugueseLearningArticles: LearningArticle[] = [
         title: 'Saída em JSON',
         paragraphs: [
           'A opção <code>FORMAT JSON</code> produz uma saída que pode ser processada por ferramentas. O campo <code>Node Type</code> identifica o operador e a lista <code>Plans</code>, quando presente, reúne seus nós filhos.',
-          'O modelo abaixo combina esse formato com <code>ANALYZE</code>; <code>SELECT ...</code> representa a consulta de leitura a ser analisada. A saída pode ser aberta na ferramenta, e os exemplos disponíveis também permitem explorar a relação entre o JSON e a árvore sem gerar um plano próprio.',
+          'Substitua o <code>SELECT</code> pela consulta que deseja medir. Para incluir contadores de blocos encontrados em memória e lidos durante a execução, adicione a opção <code>BUFFERS</code>.',
         ],
-        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT ...;',
+        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM orders WHERE customer_id = 42;',
         source: explainCommandReference,
       },
       {
@@ -158,7 +158,7 @@ const portugueseLearningArticles: LearningArticle[] = [
   {
     slug: 'metricas-essenciais',
     title: 'Métricas essenciais',
-    summary: 'Conceitos e pontos de atenção para interpretar estimativas, linhas, loops e tempos.',
+    summary: 'Compare Plan Rows e Actual Rows, interprete loops e diferencie custo de tempo medido.',
     sections: [
       {
         id: 'campos-principais',
@@ -218,7 +218,7 @@ const portugueseLearningArticles: LearningArticle[] = [
   {
     slug: 'heuristicas-nao-sao-diagnosticos',
     title: 'Heurísticas não são diagnósticos',
-    summary: 'Como os sinais do plano podem apoiar uma investigação, considerando o contexto e as limitações da análise.',
+    summary: 'Separe evidência de hipótese e defina o que medir antes e depois de uma alteração.',
     sections: [
       {
         id: 'papel-da-heuristica',
@@ -296,7 +296,7 @@ const englishLearningArticles: LearningArticle[] = [
   {
     slug: 'da-consulta-ao-plano',
     title: 'From query to plan',
-    summary: 'An overview of the stages a query goes through and the relationship between planning and execution.',
+    summary: 'Identify the roles of the parser, planner and executor in building and running a plan.',
     sections: [
       {
         id: 'visao-geral',
@@ -344,7 +344,7 @@ const englishLearningArticles: LearningArticle[] = [
   {
     slug: 'como-gerar-e-percorrer-um-plano',
     title: 'How to generate and read a plan',
-    summary: 'An introduction to EXPLAIN, JSON output, and relationships between plan nodes.',
+    summary: 'Generate EXPLAIN ANALYZE output in JSON and trace rows between operators.',
     sections: [
       {
         id: 'explain-e-analyze',
@@ -365,9 +365,9 @@ const englishLearningArticles: LearningArticle[] = [
         title: 'JSON output',
         paragraphs: [
           'The <code>FORMAT JSON</code> option produces output that tools can process. The <code>Node Type</code> field identifies the operator, and the <code>Plans</code> list, when present, contains its child nodes.',
-          'The template below combines this format with <code>ANALYZE</code>; <code>SELECT ...</code> represents the SELECT query to be analyzed. The output can be opened in the tool, and the available examples also let you explore the relationship between JSON and the tree without generating your own plan.',
+          'Replace the <code>SELECT</code> with the query you want to measure. To include counts of blocks found in memory and blocks read during execution, add the <code>BUFFERS</code> option.',
         ],
-        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT ...;',
+        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM orders WHERE customer_id = 42;',
         source: explainCommandReferenceEn,
       },
       {
@@ -391,7 +391,7 @@ const englishLearningArticles: LearningArticle[] = [
   {
     slug: 'metricas-essenciais',
     title: 'Essential metrics',
-    summary: 'Concepts and points to consider when interpreting estimates, rows, loops, and times.',
+    summary: 'Compare Plan Rows with Actual Rows, interpret loops and distinguish cost from elapsed time.',
     sections: [
       {
         id: 'campos-principais',
@@ -449,7 +449,7 @@ const englishLearningArticles: LearningArticle[] = [
   {
     slug: 'heuristicas-nao-sao-diagnosticos',
     title: 'Heuristics are not diagnoses',
-    summary: 'How plan signals can support an investigation, considering context and the limits of the analysis.',
+    summary: 'Separate evidence from hypotheses and decide what to measure before and after a change.',
     sections: [
       {
         id: 'papel-da-heuristica',

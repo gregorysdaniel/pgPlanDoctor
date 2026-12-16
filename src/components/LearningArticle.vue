@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   PhArrowLeft,
   PhArrowRight,
@@ -17,11 +18,12 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const route = useRoute()
 
 const adjacentArticles = computed(() => getAdjacentLearningArticles(props.article))
 
 function scrollToSection(sectionId: string): void {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.getElementById(sectionId)?.scrollIntoView({ block: 'start' })
 }
 
 function referenceNumber(reference: LearningReference): number {
@@ -40,6 +42,23 @@ function referenceNumber(reference: LearningReference): number {
       </nav>
 
       <div class="learning-article__layout">
+        <nav class="reference-index" :aria-label="t('learning.onPage')">
+          <h2>{{ t('learning.onPage') }}</h2>
+          <RouterLink
+            v-for="section in article.sections"
+            :key="section.id"
+            :to="{ hash: '#' + section.id }"
+            :aria-current="route.hash === '#' + section.id ? 'location' : undefined"
+          >
+            {{ section.title }}
+          </RouterLink>
+          <RouterLink
+            :to="{ hash: '#learning-references-title' }"
+            :aria-current="route.hash === '#learning-references-title' ? 'location' : undefined"
+          >
+            {{ t('learning.recommended') }}
+          </RouterLink>
+        </nav>
         <article class="learning-article__content">
           <header class="learning-article__header">
             <h1>{{ article.title }}</h1>
