@@ -16,7 +16,7 @@ Os dois temas usam a paleta original de [base.css](../src/styles/base.css). O es
 
 | Uso | Escuro | Claro |
 | --- | --- | --- |
-| Fundo da página | `#18191b` | `#f8fafc` |
+| Fundo da página | `#18191b` | `#f5f6f7` |
 | Superfície | `#1f2023` | `#ffffff` |
 | Texto principal | `#eceef1` | `#162238` |
 | Links, seleção e foco | `#91b4e6` | `#175bb8` |
