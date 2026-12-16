@@ -45,21 +45,6 @@
   background: var(--primary-soft);
 }
 
-.plan-tree-toolbar output {
-  min-width: 54px;
-  color: var(--ink);
-  font-family: var(--font-code);
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.plan-tree-toolbar > span {
-  width: 1px;
-  height: 24px;
-  background: var(--border);
-}
-
 .plan-link {
   fill: none;
   stroke: var(--ink-faint);
@@ -264,14 +249,6 @@
   font-size: 11px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.plan-node-inspector__description {
-  margin: 0;
-  padding: 0 0 8px;
-  color: var(--ink-muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
 }
 
 .plan-node-inspector__tabs {

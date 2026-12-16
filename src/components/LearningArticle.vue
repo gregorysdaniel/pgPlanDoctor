@@ -143,17 +143,6 @@ function referenceNumber(reference: LearningReference): number {
             </RouterLink>
           </nav>
         </article>
-
-        <aside class="learning-toc" aria-labelledby="learning-toc-title">
-          <h2 id="learning-toc-title">{{ t('learning.onThisPage') }}</h2>
-          <ul>
-            <li v-for="section in article.sections" :key="section.id">
-              <button type="button" @click="scrollToSection(section.id)">
-                {{ section.title }}
-              </button>
-            </li>
-          </ul>
-        </aside>
       </div>
     </div>
   </main>

@@ -97,7 +97,7 @@ Preserve o fluxo horizontal das folhas à esquerda para o resultado à direita. 
 
 Mantenha expansão local dos operadores, abas condicionais, expressões completas e separação entre valores observados, estimados e totais. A expansão considera as dimensões reais dos nós e preserva a posição do operador acionado.
 
-O zoom altera a transformação geométrica, mantendo o conteúdo. Preserve pan, ajuste à tela, ajuste para leitura e retorno a 100%.
+O zoom altera a transformação geométrica, mantendo o conteúdo. Preserve pan, zoom pela roda do mouse e pelos botões de aumentar e diminuir, e o ajuste à tela, que reenquadra a árvore como na abertura.
 
 O painel de pontos de atenção fica à esquerda e alterna entre lista e detalhe. Trocar de achado no mesmo operador ou recolher o painel preserva a câmera. Selecionar um achado na lista centraliza seu operador.
 

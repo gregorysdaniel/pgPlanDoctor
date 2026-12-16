@@ -82,7 +82,6 @@ function parseNode(
     id: nextIdentifier(type, identifiers),
     type,
     kind: classifyNode(type),
-    description: describeNode(type, relation, indexName, filter, sortKeys),
     metrics: {
       estimatedRows: requireNumber(rawNode, 'Plan Rows', path),
       actualRows: requireNumber(rawNode, 'Actual Rows', path),
@@ -169,51 +168,6 @@ function classifyNode(type: string): PlanNodeKind {
   }
 
   return 'operation'
-}
-
-// Resolve a descrição no idioma atual sem refazer o parser.
-export function describePlanNode(node: PlanNode): string {
-  return describeNode(node.type, node.relation, node.indexName, node.filter, node.sortKeys)
-}
-
-function describeNode(
-  type: string,
-  relation?: string,
-  indexName?: string,
-  filter?: string,
-  sortKeys?: string[],
-): string {
-  switch (type) {
-    case 'Seq Scan':
-      return filter
-        ? translate('node.seqScanFiltered', {
-            relation: relation ?? translate('node.unknownRelation'),
-            filter,
-          })
-        : translate('node.seqScan', { relation: relation ?? translate('node.unknownRelation') })
-    case 'Index Scan':
-    case 'Index Only Scan':
-      return translate('node.indexScan', {
-        index: indexName ?? translate('node.unknownIndex'),
-        relation: relation ?? translate('node.unknownTable'),
-      })
-    case 'Sort':
-      return sortKeys?.length
-        ? translate('node.sortKeys', { keys: sortKeys.join(', ') })
-        : translate('node.sort')
-    case 'Limit':
-      return translate('node.limit')
-    case 'Nested Loop':
-      return translate('node.nestedLoop')
-    case 'Hash Join':
-      return translate('node.hashJoin')
-    case 'Merge Join':
-      return translate('node.mergeJoin')
-    case 'Aggregate':
-      return translate('node.aggregate')
-    default:
-      return translate('node.default', { type })
-  }
 }
 
 function nextIdentifier(type: string, identifiers: Map<string, number>): string {

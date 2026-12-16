@@ -2,11 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy'
 import {
-  PhArrowCounterClockwise,
   PhCornersOut,
-  PhMinus,
-  PhPlus,
-  PhTextAa,
+  PhMagnifyingGlassMinus,
+  PhMagnifyingGlassPlus,
   PhWarningCircle,
 } from '@phosphor-icons/vue'
 import type { PlanNode } from '../domain/plan'
@@ -176,7 +174,6 @@ const layout = computed(() => {
 const viewportTransform = computed(
   () => `translate(${translateX.value} ${translateY.value}) scale(${zoom.value})`,
 )
-const zoomLabel = computed(() => `${Math.round(zoom.value * 100)}%`)
 const planTime = computed(() => accumulatedTime(props.plan))
 // Sem Execution Time, o tempo total seria o da raiz, que o próprio nó raiz já mostra.
 const outputTimes = computed(() => [
@@ -239,19 +236,7 @@ function compactRows(node: PlanNode): string {
 function subtitle(node: PlanNode): string {
   if (node.relation) return node.indexName ? `${node.relation} · ${node.indexName}` : node.relation
   if (node.indexName) return node.indexName
-  if (node.joinType) return `${node.joinType} join`
-
-  const descriptions: Record<string, string> = {
-    Aggregate: t('tree.subtitle.aggregate'),
-    'Hash Join': t('tree.subtitle.hashJoin'),
-    Limit: t('tree.subtitle.limit'),
-    'Merge Join': t('tree.subtitle.mergeJoin'),
-    'Nested Loop': t('tree.subtitle.nestedLoop'),
-    Result: t('tree.subtitle.result'),
-    Sort: t('tree.subtitle.sort'),
-  }
-
-  return descriptions[node.type] ?? t('tree.subtitle.default')
+  return node.joinType ? `${node.joinType} join` : ''
 }
 
 function truncate(value: string, maximumLength: number): string {
@@ -330,8 +315,8 @@ function resizeExpanded(node: PlanNode, height: number): void {
 
 function accessibleLabel(node: PlanNode): string {
   const label = node.metrics.loops
-    ? `${node.type}, ${subtitle(node)}, ${formatRows(node)}, ${formatTime(node)}`
-    : `${node.type}, ${subtitle(node)}, ${t('analysis.notRun')}`
+    ? [node.type, subtitle(node), formatRows(node), formatTime(node)].filter(Boolean).join(', ')
+    : [node.type, subtitle(node), t('analysis.notRun')].filter(Boolean).join(', ')
   const count = attentionCount(node)
   return count > 0
     ? `${label}, ${t(count === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count })}`
@@ -345,20 +330,6 @@ function outputAccessibleLabel(): string {
 
 function clampScale(value: number): number {
   return Math.min(maximumScale, Math.max(minimumScale, value))
-}
-
-function fitToView(): void {
-  if (viewportWidth.value <= 0 || viewportHeight.value <= 0) return
-
-  const availableWidth = Math.max(1, viewportWidth.value - 80)
-  const availableHeight = Math.max(1, viewportHeight.value - 80)
-  const nextZoom = clampScale(
-    Math.min(availableWidth / layout.value.width, availableHeight / layout.value.height, 1.25),
-  )
-
-  zoom.value = nextZoom
-  translateX.value = (viewportWidth.value - layout.value.width * nextZoom) / 2
-  translateY.value = (viewportHeight.value - layout.value.height * nextZoom) / 2
 }
 
 function fitForReading(): void {
@@ -394,16 +365,6 @@ function focusNode(nodeId: string): void {
   zoom.value = nextZoom
   translateX.value = viewportWidth.value / 2 - target.x * nextZoom
   translateY.value = viewportHeight.value / 2 - target.y * nextZoom
-}
-
-function resetZoom(): void {
-  zoom.value = 1
-  translateX.value = layout.value.width <= viewportWidth.value - 64
-    ? (viewportWidth.value - layout.value.width) / 2
-    : 32
-  translateY.value = layout.value.height <= viewportHeight.value - 64
-    ? (viewportHeight.value - layout.value.height) / 2
-    : 32
 }
 
 function zoomBy(factor: number, originX = viewportWidth.value / 2, originY = viewportHeight.value / 2): void {
@@ -466,21 +427,13 @@ defineExpose({ focusNode })
     </div>
     <div class="plan-tree-toolbar" role="group" :aria-label="t('tree.controls')">
       <button type="button" :aria-label="t('tree.zoomOut')" :title="t('tree.zoomOut')" @click="zoomBy(1 / 1.2)">
-        <PhMinus :size="18" weight="bold" aria-hidden="true" />
+        <PhMagnifyingGlassMinus :size="18" aria-hidden="true" />
       </button>
-      <output aria-live="polite">{{ zoomLabel }}</output>
       <button type="button" :aria-label="t('tree.zoomIn')" :title="t('tree.zoomIn')" @click="zoomBy(1.2)">
-        <PhPlus :size="18" weight="bold" aria-hidden="true" />
+        <PhMagnifyingGlassPlus :size="18" aria-hidden="true" />
       </button>
-      <span aria-hidden="true"></span>
-      <button type="button" :aria-label="t('tree.readable')" :title="t('tree.readable')" @click="fitForReading">
-        <PhTextAa :size="18" weight="bold" aria-hidden="true" />
-      </button>
-      <button type="button" :aria-label="t('tree.fit')" :title="t('tree.fit')" @click="fitToView">
-        <PhCornersOut :size="18" weight="bold" aria-hidden="true" />
-      </button>
-      <button type="button" :aria-label="t('tree.reset')" :title="t('tree.reset')" @click="resetZoom">
-        <PhArrowCounterClockwise :size="18" weight="bold" aria-hidden="true" />
+      <button type="button" :aria-label="t('tree.fit')" :title="t('tree.fit')" @click="fitForReading">
+        <PhCornersOut :size="18" aria-hidden="true" />
       </button>
     </div>
   </header>
@@ -500,7 +453,7 @@ defineExpose({ focusNode })
       @pointermove="onPointerMove"
       @pointerup="endPan"
       @pointercancel="endPan"
-      @dblclick.self="fitToView"
+      @dblclick.self="fitForReading"
     >
       <defs>
         <marker
@@ -591,7 +544,12 @@ defineExpose({ focusNode })
             <text class="plan-node__title" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 27">
               {{ truncate(item.node.data.type, 22) }}
             </text>
-            <text class="plan-node__subtitle" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 52">
+            <text
+              v-if="subtitle(item.node.data)"
+              class="plan-node__subtitle"
+              :x="-nodeWidth / 2 + 15"
+              :y="topOf(item.node.data) + 52"
+            >
               {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 29) }}
             </text>
             <text class="plan-node__rows" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 80">

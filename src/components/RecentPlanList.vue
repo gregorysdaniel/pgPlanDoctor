@@ -44,10 +44,7 @@ function formatPlanSummary(plan: RecentPlan): string {
 
 <template>
   <section class="input-recents" aria-labelledby="recent-plans-title">
-    <header class="input-recents__header">
-      <h2 id="recent-plans-title">{{ t('input.recentTitle') }}</h2>
-      <p class="input-recents__lead">{{ t('input.recentLead') }}</p>
-    </header>
+    <h2 id="recent-plans-title">{{ t('input.recentTitle') }}</h2>
     <ul v-if="plans.length" id="recent-plan-items" class="input-recents__list">
       <li v-for="plan in plans" :key="plan.id">
         <div class="input-recents__description">

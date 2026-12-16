@@ -35,10 +35,6 @@ const technicalSteps = computed<TechnicalStep[]>(() => [
     title: t('about.pipeline.rules.title'),
     description: t('about.pipeline.rules.text'),
   },
-  {
-    title: t('about.pipeline.render.title'),
-    description: t('about.pipeline.render.text'),
-  },
 ])
 
 const heuristicValidations = computed<HeuristicValidation[]>(() => [

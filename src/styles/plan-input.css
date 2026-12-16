@@ -189,7 +189,6 @@
 
 .input-recents__list span,
 .input-recents__list time,
-.input-recents__lead,
 .input-recents__empty {
   color: var(--ink-muted);
   font-size: 12px;
@@ -203,18 +202,9 @@
   border-top: 1px solid var(--border);
 }
 
-.input-recents__header {
-  display: grid;
-  gap: 8px;
-}
-
 .input-recents h2 {
   margin: 0;
   font-size: var(--text-section-title);
-}
-
-.input-recents__lead {
-  margin: 0;
 }
 
 .input-recents__list {
@@ -282,20 +272,4 @@
 .plan-example-menu .el-dropdown-menu__item:focus {
   color: var(--ink);
   background: var(--surface-subtle);
-}
-
-.plan-example-menu__copy {
-  display: grid;
-  gap: 3px;
-}
-
-.plan-example-menu__copy strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.plan-example-menu__copy small {
-  color: var(--ink-muted);
-  font-size: 11px;
-  line-height: 1.5;
 }
