@@ -51,7 +51,7 @@
   }
 
   .graph-pane {
-    grid-template-rows: auto clamp(320px, 43dvh, 520px);
+    grid-template-rows: clamp(320px, 43dvh, 520px);
     border-left: 0;
   }
 
@@ -226,38 +226,10 @@
 
 @media (max-width: 760px) {
   .graph-pane {
-    grid-template-rows: auto clamp(338px, 40dvh, 380px);
+    grid-template-rows: clamp(380px, 45dvh, 440px);
   }
 
-  .graph-pane__header {
-    gap: 0;
-    padding: 0 4px 0 10px;
-  }
-
-  .graph-pane__title-row h1 {
-    font-size: var(--text-label);
-  }
-
-  .graph-pane__count {
-    display: none;
-  }
-
-  .analysis-tools-toggle ~ h1 {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .plan-tree-toolbar button,
-  .analysis-tools-toggle,
-  .analysis-tools__close,
-  .graph-pane__actions .el-button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .plan-tree-toolbar button,
-  .analysis-tools-toggle,
-  .analysis-tools__close {
+  .plan-tree-toolbar button {
     width: 44px;
     height: 44px;
     flex-basis: 44px;
@@ -384,35 +356,6 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-}
-
-@media (max-width: 640px) {
-  .graph-pane__actions {
-    gap: 0;
-  }
-
-  .graph-pane__actions .el-button {
-    padding-inline: 0;
-  }
-
-  .graph-pane__actions .el-button > span > span {
-    display: none;
-  }
-}
-
-@media (max-width: 440px) {
-  .graph-pane__header:has(.graph-pane__view-sql) {
-    flex-wrap: wrap;
-  }
-
-  .graph-pane__header:has(.graph-pane__view-sql) .graph-pane__title-row {
-    flex-basis: 100%;
-    min-height: 32px;
-  }
-
-  .plan-tree-toolbar__zoom {
-    display: none;
   }
 }
 

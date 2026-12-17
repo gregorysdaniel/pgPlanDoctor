@@ -75,12 +75,11 @@
 }
 
 .analysis-tools__close {
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  width: var(--tools-toggle-size);
+  height: var(--tools-toggle-size);
+  flex: none;
+  place-items: center;
   padding: 0;
   border: 0;
   border-radius: var(--control-radius);

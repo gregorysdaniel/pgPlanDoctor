@@ -48,26 +48,28 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
 
 <template>
   <section class="input-recents" aria-labelledby="recent-plans-title">
-    <header class="input-recents__header">
-      <h2 id="recent-plans-title" ref="heading" tabindex="-1">{{ t('input.recentTitle') }}</h2>
-      <button v-if="plans.length" type="button" class="input-recents__clear" @click="confirmClear">
-        <PhTrash :size="16" aria-hidden="true" />
-        {{ t('input.clearHistory') }}
-      </button>
-    </header>
-    <ul v-if="plans.length" id="recent-plan-items" class="input-recents__list">
-      <li v-for="plan in plans" :key="plan.id">
-        <button type="button" :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
-          <strong>{{ formatRecentPlanTitle(plan) }}</strong>
-          <span>{{ t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', { count: number.format(plan.nodeCount) }) }}</span>
-          <span :class="{ 'recent-attention': plan.attentionCount }">
-            {{ t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', { count: number.format(plan.attentionCount) }) }}
-          </span>
-          <time :datetime="plan.analyzedAt">{{ formatAnalyzedAt(plan.analyzedAt) }}</time>
-          <PhCaretRight :size="15" aria-hidden="true" />
+    <h2 id="recent-plans-title" ref="heading" class="input-recents__heading" tabindex="-1">{{ t('input.recentTitle') }}</h2>
+    <template v-if="plans.length">
+      <ul id="recent-plan-items" class="input-recents__list">
+        <li v-for="plan in plans" :key="plan.id">
+          <button type="button" :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
+            <strong>{{ formatRecentPlanTitle(plan) }}</strong>
+            <span>{{ t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', { count: number.format(plan.nodeCount) }) }}</span>
+            <span :class="{ 'recent-attention': plan.attentionCount }">
+              {{ t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', { count: number.format(plan.attentionCount) }) }}
+            </span>
+            <time :datetime="plan.analyzedAt">{{ formatAnalyzedAt(plan.analyzedAt) }}</time>
+            <PhCaretRight :size="15" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+      <footer class="input-recents__actions">
+        <button type="button" class="input-recents__clear" @click="confirmClear">
+          <PhTrash :size="16" aria-hidden="true" />
+          {{ t('input.clearHistory') }}
         </button>
-      </li>
-    </ul>
+      </footer>
+    </template>
     <div v-else class="input-recents__empty">
       <PhClockCounterClockwise :size="19" aria-hidden="true" />
       <p>{{ t('input.recentEmpty') }}</p>

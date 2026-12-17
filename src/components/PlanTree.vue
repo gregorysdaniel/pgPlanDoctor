@@ -27,6 +27,7 @@ const { locale, t } = useI18n()
 
 const container = ref<HTMLElement | null>(null)
 const viewport = ref<SVGSVGElement | null>(null)
+const toolbar = ref<HTMLElement | null>(null)
 const viewportWidth = ref(0)
 const viewportHeight = ref(0)
 const expandedIds = ref<Set<string>>(new Set())
@@ -50,7 +51,6 @@ const minimumScale = 0.16
 const readableMinimumScale = 0.9
 const maximumScale = 2.4
 
-const zoomLabel = computed(() => new Intl.NumberFormat(locale.value, { style: 'percent' }).format(zoom.value))
 const rowFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const decimalFormatter = computed(
   () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
@@ -341,7 +341,9 @@ function fitForReading(): void {
   if (viewportWidth.value <= 0 || viewportHeight.value <= 0) return
 
   const viewportPadding = viewportWidth.value < 500 ? 12 : 20
-  const availableWidth = Math.max(1, viewportWidth.value - viewportPadding * 2)
+  const controls = toolbar.value
+  const toolbarSpace = controls ? viewportWidth.value - controls.offsetLeft : 0
+  const availableWidth = Math.max(1, viewportWidth.value - viewportPadding * 2 - toolbarSpace)
   const availableHeight = Math.max(1, viewportHeight.value - viewportPadding * 2)
   const scaleToFit = Math.min(
     availableWidth / layout.value.width,
@@ -354,7 +356,7 @@ function fitForReading(): void {
 
   zoom.value = nextZoom
   translateX.value = renderedWidth <= availableWidth
-    ? (viewportWidth.value - renderedWidth) / 2
+    ? viewportPadding + (availableWidth - renderedWidth) / 2
     : viewportPadding - paddingX * nextZoom
   translateY.value = Math.max(
     (viewportHeight.value - renderedHeight) / 2,
@@ -426,27 +428,23 @@ defineExpose({ focusNode })
 </script>
 
 <template>
-  <header class="graph-pane__header">
-    <div class="graph-pane__title-row">
-      <slot name="heading" />
-      <span class="graph-pane__count">{{ rowFormatter.format(layout.nodes.length) }}</span>
-    </div>
-    <slot name="actions" />
-    <div class="plan-tree-toolbar" role="group" :aria-label="t('tree.controls')">
-      <button type="button" :aria-label="t('tree.zoomOut')" :title="t('tree.zoomOut')" @click="zoomBy(1 / 1.2)">
-        <PhMagnifyingGlassMinus :size="18" aria-hidden="true" />
-      </button>
-      <span class="plan-tree-toolbar__zoom">{{ zoomLabel }}</span>
-      <button type="button" :aria-label="t('tree.zoomIn')" :title="t('tree.zoomIn')" @click="zoomBy(1.2)">
-        <PhMagnifyingGlassPlus :size="18" aria-hidden="true" />
-      </button>
-      <button type="button" :aria-label="t('tree.fit')" :title="t('tree.fit')" @click="fitForReading">
-        <PhCornersOut :size="18" aria-hidden="true" />
-      </button>
-    </div>
-  </header>
-
   <div ref="container" class="plan-tree-container" :style="{ '--tree-height': viewportHeight + 'px' }">
+    <div ref="toolbar" class="plan-tree-toolbar" role="group" :aria-label="t('tree.controls')">
+      <div class="plan-tree-toolbar__group">
+        <button type="button" :aria-label="t('tree.zoomIn')" :title="t('tree.zoomIn')" @click="zoomBy(1.2)">
+          <PhMagnifyingGlassPlus :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" :aria-label="t('tree.zoomOut')" :title="t('tree.zoomOut')" @click="zoomBy(1 / 1.2)">
+          <PhMagnifyingGlassMinus :size="18" aria-hidden="true" />
+        </button>
+        <button type="button" :aria-label="t('tree.fit')" :title="t('tree.fit')" @click="fitForReading">
+          <PhCornersOut :size="18" aria-hidden="true" />
+        </button>
+      </div>
+      <div v-if="$slots.actions" class="plan-tree-toolbar__group">
+        <slot name="actions" />
+      </div>
+    </div>
 
     <svg
       ref="viewport"
