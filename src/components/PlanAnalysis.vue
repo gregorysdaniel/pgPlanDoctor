@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhCode, PhSidebarSimple, PhX } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhBracketsCurly, PhCaretDown, PhCaretRight, PhCode, PhSidebarSimple, PhX } from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElDialog, ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
-import { numberNodes, type ExplainPlan, type PlanNode } from '../domain/plan'
+import { accumulatedTime, numberNodes, timeShare, type ExplainPlan, type PlanNode } from '../domain/plan'
 import { useI18n } from '../i18n'
 
 const props = defineProps<{
@@ -15,6 +15,9 @@ const props = defineProps<{
 
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
+const decimalFormatter = computed(
+  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
+)
 
 const originalSource = ref<'json' | 'sql'>('json')
 const originalSourceVisible = ref(false)
@@ -33,20 +36,32 @@ const attentionCounts = computed(() => {
   for (const tip of tips.value) counts.set(tip.node.id, (counts.get(tip.node.id) ?? 0) + 1)
   return counts
 })
+// Os nós com maior tempo acumulado abrem a lista; os não executados ficam no fim.
+const tipGroups = computed(() => {
+  const groups = new Map<string, { node: PlanNode; tips: HeuristicTip[] }>()
+  for (const tip of tips.value) {
+    const group = groups.get(tip.node.id)
+    if (group) group.tips.push(tip)
+    else groups.set(tip.node.id, { node: tip.node, tips: [tip] })
+  }
+  return [...groups.values()].sort(
+    (first, second) => accumulatedTime(second.node) - accumulatedTime(first.node),
+  )
+})
 const selectedNode = ref<PlanNode | null>(root.value)
-const selectedTipId = ref<string | null>(null)
-const selectedNodeTips = computed(
-  () => tips.value.filter((tip) => tip.node.id === selectedNode.value?.id),
-)
-const selectedTip = computed(
-  () => tips.value.find((tip) => tip.id === selectedTipId.value) ?? null,
-)
+const detailOpen = ref(false)
+const expandedTipId = ref<string | null>(null)
+const detail = computed(() => {
+  if (!detailOpen.value) return null
+  return tipGroups.value.find((group) => group.node.id === selectedNode.value?.id) ?? null
+})
 
 watch(
   root,
   (plan) => {
     selectedNode.value = plan
-    selectedTipId.value = null
+    detailOpen.value = false
+    expandedTipId.value = null
   },
 )
 
@@ -54,9 +69,22 @@ function formatInteger(value: number): string {
   return integerFormatter.value.format(value)
 }
 
+function formatTimeShare(node: PlanNode): string {
+  if (node.metrics.loops === 0) return t('analysis.notRun')
+  return `${decimalFormatter.value.format(timeShare(node, root.value) * 100)}%`
+}
+
 function nodeLabel(node: PlanNode): string {
   const target = node.relation ?? node.indexName
-  return `#${nodeNumbers.value.get(node.id)} ${target ? `${node.type} · ${target}` : node.type}`
+  return target ? `${node.type} · ${target}` : node.type
+}
+
+function groupAccessibleLabel(node: PlanNode, nodeTips: HeuristicTip[]): string {
+  return [
+    `#${nodeNumbers.value.get(node.id)} ${nodeLabel(node)}`,
+    formatTimeShare(node),
+    ...nodeTips.map((tip) => `${tip.shortTitle} ${tip.metric}`),
+  ].join(', ')
 }
 
 function openOriginalSource(source: 'json' | 'sql'): void {
@@ -65,36 +93,42 @@ function openOriginalSource(source: 'json' | 'sql'): void {
 }
 
 function selectNode(node: PlanNode): void {
-  const shouldOpenTools = selectedNode.value?.id !== node.id || selectedTipId.value === null
+  if (detailOpen.value && selectedNode.value?.id === node.id) return
   selectedNode.value = node
-  if (!selectedNodeTips.value.some((tip) => tip.id === selectedTipId.value)) {
-    selectedTipId.value = selectedNodeTips.value[0]?.id ?? null
-  }
-  if (shouldOpenTools && selectedNodeTips.value.length > 0) toolsOpen.value = true
+  detailOpen.value = attentionCounts.value.has(node.id)
+  expandedTipId.value = null
+  if (detailOpen.value) toolsOpen.value = true
 }
 
 function clearSelection(): void {
   selectedNode.value = null
-  selectedTipId.value = null
+  detailOpen.value = false
+  expandedTipId.value = null
 }
 
-watch(selectedTipId, () => {
+function toggleTip(tip: HeuristicTip): void {
+  expandedTipId.value = expandedTipId.value === tip.id ? null : tip.id
+}
+
+watch([detail, expandedTipId], () => {
   if (tools.value) tools.value.scrollTop = 0
 }, { flush: 'post' })
 
-async function selectTip(tip: HeuristicTip): Promise<void> {
-  selectedNode.value = tip.node
-  selectedTipId.value = tip.id
-  tree.value?.focusNode(tip.node.id)
+async function openFromList(node: PlanNode, tip?: HeuristicTip): Promise<void> {
+  selectedNode.value = node
+  detailOpen.value = true
+  expandedTipId.value = tip?.id ?? null
+  tree.value?.focusNode(node.id)
   await nextTick()
   back.value?.focus({ preventScroll: true })
 }
 
 async function returnToList(): Promise<void> {
-  const index = tips.value.findIndex(tip => tip.id === selectedTipId.value)
-  selectedTipId.value = null
+  const index = tipGroups.value.findIndex((group) => group.node.id === selectedNode.value?.id)
+  detailOpen.value = false
+  expandedTipId.value = null
   await nextTick()
-  tools.value?.querySelectorAll<HTMLButtonElement>('.analysis-tip-list button')[index]?.focus()
+  tools.value?.querySelectorAll<HTMLButtonElement>('.analysis-node-list button')[index]?.focus()
 }
 
 async function setToolsOpen(open: boolean): Promise<void> {
@@ -127,11 +161,11 @@ async function setToolsOpen(open: boolean): Promise<void> {
         id="analysis-tools-panel"
         ref="tools"
         class="analysis-tools"
-        :aria-label="selectedTip ? t('analysis.tipDetailTitle') : t('analysis.toolsTitle')"
+        :aria-label="detail ? t('analysis.nodeDetailTitle') : t('analysis.toolsTitle')"
       >
         <header class="analysis-tools__header">
           <button
-            v-if="selectedTip"
+            v-if="detail"
             ref="back"
             class="analysis-tools__back"
             type="button"
@@ -156,96 +190,142 @@ async function setToolsOpen(open: boolean): Promise<void> {
           </button>
         </header>
 
-        <section v-if="!selectedTip" class="analysis-tips" :aria-label="t('analysis.tipsTitle')">
+        <section v-if="!detail" class="analysis-tips" :aria-label="t('analysis.tipsTitle')">
           <p v-if="tips.length === 0" class="analysis-tips__empty">{{ t('analysis.noTips') }}</p>
-          <ol v-else class="analysis-tip-list">
-            <li v-for="tip in tips" :key="tip.id">
+          <ol v-else class="analysis-node-list">
+            <li v-for="group in tipGroups" :key="group.node.id">
               <button
                 type="button"
-                @click="selectTip(tip)"
+                :aria-label="groupAccessibleLabel(group.node, group.tips)"
+                @click="openFromList(group.node)"
               >
-                <span class="analysis-tip-list__heading">
-                  <strong>{{ tip.title }}</strong>
-                  <PhCaretRight :size="15" aria-hidden="true" />
+                <span class="analysis-node-row">
+                  <span>#{{ nodeNumbers.get(group.node.id) }} <strong>{{ nodeLabel(group.node) }}</strong></span>
+                  <span :title="group.node.metrics.loops ? t('tree.relativeTime') : undefined">{{ formatTimeShare(group.node) }}</span>
                 </span>
-                <span class="analysis-tip-list__node">{{ nodeLabel(tip.node) }}</span>
-                <span class="analysis-tip-list__signal">
-                  <span class="rule-label">{{ tip.rule }}</span>
-                  <span class="analysis-tip-list__metric">{{ tip.metric }}</span>
+                <!-- O clique na dica já a abre expandida; o nó e o teclado abrem todas recolhidas. -->
+                <span
+                  v-for="tip in group.tips"
+                  :key="tip.id"
+                  class="analysis-node-list__tip"
+                  :title="tip.title"
+                  @click.stop="openFromList(group.node, tip)"
+                >
+                  <span>{{ tip.shortTitle }}</span>
+                  <span class="analysis-tip-metric">{{ tip.metric }}</span>
                 </span>
-                <span class="analysis-tip-list__evidence">{{ tip.evidence }}</span>
               </button>
             </li>
           </ol>
         </section>
 
-        <section v-if="selectedTip" class="analysis-tip-detail" aria-labelledby="analysis-tip-title">
-          <header class="analysis-tip-detail__heading">
-            <span class="rule-label">{{ selectedTip.rule }}</span>
-            <h2 id="analysis-tip-title" aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h2>
-            <p class="analysis-tip-detail__node">{{ nodeLabel(selectedTip.node) }}</p>
+        <section v-if="detail" class="analysis-node-detail" aria-labelledby="analysis-node-title">
+          <header class="analysis-node-row analysis-node-detail__header">
+            <h2 id="analysis-node-title" aria-live="polite" aria-atomic="true">
+              #{{ nodeNumbers.get(detail.node.id) }} <strong>{{ nodeLabel(detail.node) }}</strong>
+            </h2>
+            <span :title="detail.node.metrics.loops ? t('tree.relativeTime') : undefined">{{ formatTimeShare(detail.node) }}</span>
           </header>
 
-          <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
-            <div v-for="(item, index) in selectedTip.measurements" :key="item.label">
-              <dt>{{ item.label }}</dt>
-              <dd>
-                <span v-if="selectedTip.rule === 'R06' && index > 0">{{ index === 1 ? '×' : '=' }}</span>
-                {{ item.value }}
-              </dd>
-            </div>
-          </dl>
+          <article v-for="tip in detail.tips" :key="tip.id" class="analysis-tip">
+            <h3>
+              <button
+                v-if="detail.tips.length > 1"
+                type="button"
+                :aria-expanded="expandedTipId === tip.id"
+                :aria-controls="expandedTipId === tip.id ? `${tip.id}-body` : undefined"
+                @click="toggleTip(tip)"
+              >
+                <component
+                  :is="expandedTipId === tip.id ? PhCaretDown : PhCaretRight"
+                  :size="13"
+                  weight="bold"
+                  aria-hidden="true"
+                />
+                <span>{{ tip.title }}</span>
+                <span v-if="expandedTipId !== tip.id" class="analysis-tip-metric">{{ tip.metric }}</span>
+              </button>
+              <template v-else>{{ tip.title }}</template>
+            </h3>
 
-          <p v-if="selectedTip.node.metrics.loops === 0" class="heuristic-limit">{{ t('analysis.zeroLoops') }}</p>
-          <dl v-else class="analysis-tip-structure">
-            <div>
-              <dt>{{ t('analysis.howToRead') }}</dt>
-              <dd>{{ selectedTip.interpretation }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('analysis.nextStep') }}</dt>
-              <dd>
-                {{ selectedTip.suggestion.prefix }}<ElPopover
-                  placement="top"
-                  trigger="click"
-                  :teleported="false"
-                  :width="280"
-                >
-                  <template #reference>
-                    <button class="technical-term" type="button">
-                      {{ selectedTip.suggestion.technicalTerm }}
-                    </button>
-                  </template>
-                  <strong>{{ selectedTip.suggestion.technicalTerm }}</strong>
-                  <p>{{ selectedTip.suggestion.explanation }}</p>
-                  <RouterLink
-                    class="technical-term-glossary-link"
-                    :to="{
-                      name: 'glossary',
-                      hash: `#${selectedTip.suggestion.glossaryId}`,
-                    }"
-                  >
-                    {{ t('glossary.viewTerm') }}
-                  </RouterLink>
-                </ElPopover>{{ selectedTip.suggestion.suffix }}
-              </dd>
-            </div>
-            <div>
-              <dt>{{ t('analysis.howToConfirm') }}</dt>
-              <dd>{{ selectedTip.validation }}</dd>
-            </div>
-          </dl>
-
-          <p class="heuristic-limit">{{ t('analysis.heuristicLimit') }}</p>
-          <div class="analysis-tip-detail__links">
-            <RouterLink
-              class="heuristic-learning-link"
-              :to="{ name: 'about', hash: '#' + selectedTip.rule }"
-              target="_blank"
-              rel="noopener"
+            <div
+              v-if="detail.tips.length === 1 || expandedTipId === tip.id"
+              :id="`${tip.id}-body`"
+              class="analysis-tip__body"
             >
-              {{ t('analysis.rule', { id: selectedTip.rule }) }}
-            </RouterLink>
+              <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
+                <div v-for="(item, index) in tip.measurements" :key="item.label">
+                  <dt>{{ item.label }}</dt>
+                  <dd>
+                    <span v-if="tip.rule === 'R06' && index > 0">{{ index === 1 ? '×' : '=' }}</span>
+                    {{ item.value }}
+                  </dd>
+                </div>
+              </dl>
+
+              <p v-if="tip.node.metrics.loops === 0" class="analysis-tip__not-run">{{ t('analysis.zeroLoops') }}</p>
+              <dl v-else class="analysis-tip-structure">
+                <div>
+                  <dt>{{ t('analysis.howToRead') }}</dt>
+                  <dd>{{ tip.interpretation }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('analysis.nextStep') }}</dt>
+                  <dd>
+                    {{ tip.suggestion.prefix }}<ElPopover
+                      placement="top"
+                      trigger="click"
+                      :teleported="false"
+                      :width="280"
+                    >
+                      <template #reference>
+                        <button class="technical-term" type="button">
+                          {{ tip.suggestion.technicalTerm }}
+                        </button>
+                      </template>
+                      <strong>{{ tip.suggestion.technicalTerm }}</strong>
+                      <p>{{ tip.suggestion.explanation }}</p>
+                      <RouterLink
+                        class="technical-term-glossary-link"
+                        :to="{
+                          name: 'glossary',
+                          hash: `#${tip.suggestion.glossaryId}`,
+                        }"
+                      >
+                        {{ t('glossary.viewTerm') }}
+                      </RouterLink>
+                    </ElPopover>{{ tip.suggestion.suffix }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ t('analysis.howToConfirm') }}</dt>
+                  <dd>{{ tip.validation }}</dd>
+                </div>
+              </dl>
+
+              <div class="analysis-tip__links">
+                <RouterLink
+                  class="heuristic-learning-link"
+                  :to="{ name: 'about', hash: '#' + tip.rule }"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ t('analysis.rule', { id: tip.rule }) }}
+                </RouterLink>
+                <ElLink
+                  :href="tip.documentation.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  type="primary"
+                >
+                  {{ tip.documentation.label }}
+                </ElLink>
+              </div>
+            </div>
+          </article>
+
+          <footer class="analysis-node-detail__limit">
+            <p>{{ t('analysis.heuristicLimit') }}</p>
             <RouterLink
               class="heuristic-learning-link"
               :to="{
@@ -255,15 +335,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
             >
               {{ t('analysis.learnHeuristic') }}
             </RouterLink>
-            <ElLink
-              :href="selectedTip.documentation.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              type="primary"
-            >
-              {{ selectedTip.documentation.label }}
-            </ElLink>
-          </div>
+          </footer>
         </section>
       </aside>
 
