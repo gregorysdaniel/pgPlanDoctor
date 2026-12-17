@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { PhCaretRight } from '@phosphor-icons/vue'
-import { computed } from 'vue'
-import { formatRecentPlanTitle, type RecentPlan } from '../composables/useRecentPlans'
+import { PhCaretRight, PhClockCounterClockwise, PhTrash } from '@phosphor-icons/vue'
+import { computed, nextTick, ref } from 'vue'
+import { formatRecentPlanTitle, useRecentPlans, type RecentPlan } from '../composables/useRecentPlans'
 import { useI18n } from '../i18n'
-
-defineProps<{
-  plans: readonly RecentPlan[]
-}>()
 
 defineEmits<{ open: [plan: RecentPlan] }>()
 const { locale, t } = useI18n()
+const { recentPlans: plans, clearRecentPlans } = useRecentPlans()
+const heading = ref<HTMLElement | null>(null)
+
+async function confirmClear(): Promise<void> {
+  if (!window.confirm(t('input.clearHistoryConfirm'))) return
+  if (!clearRecentPlans()) {
+    window.alert(t('input.clearHistoryError'))
+    return
+  }
+
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+}
 
 function formatAnalyzedAt(value: string): string {
   const date = new Date(value)
@@ -39,8 +48,14 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
 
 <template>
   <section class="input-recents" aria-labelledby="recent-plans-title">
-    <h2 id="recent-plans-title">{{ t('input.recentTitle') }}</h2>
-    <ul id="recent-plan-items" class="input-recents__list">
+    <header class="input-recents__header">
+      <h2 id="recent-plans-title" ref="heading" tabindex="-1">{{ t('input.recentTitle') }}</h2>
+      <button v-if="plans.length" type="button" class="input-recents__clear" @click="confirmClear">
+        <PhTrash :size="16" aria-hidden="true" />
+        {{ t('input.clearHistory') }}
+      </button>
+    </header>
+    <ul v-if="plans.length" id="recent-plan-items" class="input-recents__list">
       <li v-for="plan in plans" :key="plan.id">
         <button type="button" :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
           <strong>{{ formatRecentPlanTitle(plan) }}</strong>
@@ -53,5 +68,9 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
         </button>
       </li>
     </ul>
+    <div v-else class="input-recents__empty">
+      <PhClockCounterClockwise :size="19" aria-hidden="true" />
+      <p>{{ t('input.recentEmpty') }}</p>
+    </div>
   </section>
 </template>
