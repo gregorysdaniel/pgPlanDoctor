@@ -11,9 +11,9 @@ export interface HeuristicTip {
   measurements: EvidenceValue[]
   id: string
   title: string
+  shortTitle: string
   metric: string
   node: PlanNode
-  evidence: string
   interpretation: string
   suggestion: {
     prefix: string
@@ -78,15 +78,16 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
     const filterFunction = getFilterFunction(node)
     const qError = calculateQError(node.metrics.estimatedRows, node.metrics.actualRows)
 
+    const discardRate = `${decimalFormatter.format(discardedPercentage)}%`
+
     function filterEvidence() {
-      const percentage = `${decimalFormatter.format(discardedPercentage)}%`
       return {
         measurements: [
           { label: translate('analysis.examined'), value: count(scannedRows) },
           { label: translate('analysis.discarded'), value: count(discardedRows) },
-          { label: translate('analysis.discardRate'), value: percentage },
+          { label: translate('analysis.discardRate'), value: discardRate },
         ],
-        metric: translate('analysis.discardMetric', { percentage }),
+        metric: translate('analysis.discardMetric', { percentage: discardRate }),
       }
     }
 
@@ -102,13 +103,9 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
         ],
         id: `row-estimate-divergence-${node.id}`,
         title: translate('heuristic.r01.title'),
+        shortTitle: translate('heuristic.r01.shortTitle'),
         metric: `q-error ${factor}`,
         node,
-        evidence: translate('heuristic.r01.evidence', {
-          estimated: integerFormatter.format(node.metrics.estimatedRows),
-          actual: integerFormatter.format(node.metrics.actualRows),
-          error: decimalFormatter.format(qError),
-        }),
         interpretation: translate('heuristic.r01.interpretation'),
         suggestion: {
           prefix: translate('heuristic.r01.prefix'),
@@ -135,15 +132,11 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
       tips.push({
         rule: 'R02',
         ...filterEvidence(),
+        metric: discardRate,
         id: `seq-scan-discards-rows-${node.id}`,
         title: translate('heuristic.r02.title'),
+        shortTitle: translate('heuristic.r02.shortTitle'),
         node,
-        evidence: translate('heuristic.r02.evidence', {
-          relation: node.relation ?? translate('heuristic.unknownRelation'),
-          scanned: integerFormatter.format(scannedRows),
-          discarded: integerFormatter.format(discardedRows),
-          percentage: decimalFormatter.format(discardedPercentage),
-        }),
         interpretation: translate('heuristic.r02.interpretation'),
         suggestion: {
           prefix: translate('heuristic.r02.prefix'),
@@ -171,13 +164,8 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
         ...filterEvidence(),
         id: `index-scan-discards-rows-${node.id}`,
         title: translate('heuristic.r03.title'),
+        shortTitle: translate('heuristic.r03.shortTitle'),
         node,
-        evidence: translate('heuristic.r03.evidence', {
-          relation: node.relation ?? translate('heuristic.unknownRelation'),
-          scanned: integerFormatter.format(scannedRows),
-          discarded: integerFormatter.format(discardedRows),
-          percentage: decimalFormatter.format(discardedPercentage),
-        }),
         interpretation: translate('heuristic.r03.interpretation'),
         suggestion: {
           prefix: translate('heuristic.r03.prefix'),
@@ -206,13 +194,8 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
         ...filterEvidence(),
         id: `function-filter-wide-scan-${node.id}`,
         title: translate('heuristic.r04.title'),
+        shortTitle: translate('heuristic.r04.shortTitle'),
         node,
-        evidence: translate('heuristic.r04.evidence', {
-          relation: node.relation ?? translate('heuristic.unknownRelation'),
-          function: filterFunction,
-          discarded: integerFormatter.format(discardedRows),
-          scanned: integerFormatter.format(scannedRows),
-        }),
         interpretation: translate('heuristic.r04.interpretation'),
         suggestion: {
           prefix: translate('heuristic.r04.prefix'),
@@ -251,12 +234,9 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           ],
           id: `wide-sort-before-limit-${node.id}`,
           title: translate('heuristic.r05.title'),
+          shortTitle: translate('heuristic.r05.shortTitle'),
           metric: translate('analysis.sortMetric', { count: count(sortedRows) }),
           node: sortNode,
-          evidence: translate('heuristic.r05.evidence', {
-            sorted: integerFormatter.format(sortedRows),
-            limited: integerFormatter.format(limitedRows),
-          }),
           interpretation: translate('heuristic.r05.interpretation'),
           suggestion: {
             prefix: translate('heuristic.r05.prefix'),
@@ -289,13 +269,9 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           ],
           id: `repeated-inner-lookup-${node.id}`,
           title: translate('heuristic.r06.title'),
+          shortTitle: translate('heuristic.r06.shortTitle'),
           metric: `${count(innerNode.metrics.loops)} loops`,
           node: innerNode,
-          evidence: translate('heuristic.r06.evidence', {
-            type: innerNode.type,
-            loops: integerFormatter.format(innerNode.metrics.loops),
-            time: decimalFormatter.format(innerTime),
-          }),
           interpretation: translate('heuristic.r06.interpretation'),
           suggestion: {
             prefix: innerNode.indexName
