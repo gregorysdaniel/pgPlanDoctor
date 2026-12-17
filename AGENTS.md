@@ -100,7 +100,7 @@ Mantenha expansão local dos operadores, abas condicionais, expressões completa
 
 O zoom altera a transformação geométrica, mantendo o conteúdo. Preserve pan, zoom pela roda do mouse e pelos botões de aumentar e diminuir, e o ajuste à tela, que reenquadra a árvore como na abertura.
 
-O painel de pontos de atenção fica à esquerda e alterna entre lista e detalhe. Trocar de achado no mesmo operador ou recolher o painel preserva a câmera. Selecionar um achado na lista centraliza seu operador.
+O painel de pontos de atenção fica à esquerda e alterna entre lista e detalhe. Cada achado é um item independente da lista, mesmo quando o operador tem vários. Recolher o painel preserva a câmera. Selecionar um achado na lista centraliza seu operador.
 
 ### Conteúdos e informações
 

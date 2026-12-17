@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { ElDialog, ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
-import type { ExplainPlan, PlanNode } from '../domain/plan'
+import { numberNodes, type ExplainPlan, type PlanNode } from '../domain/plan'
 import { useI18n } from '../i18n'
 
 const props = defineProps<{
@@ -26,16 +26,17 @@ const closeToolsButton = ref<HTMLButtonElement | null>(null)
 const back = ref<HTMLButtonElement | null>(null)
 
 const root = computed(() => props.plan.root)
+const nodeNumbers = computed(() => numberNodes(root.value))
 const tips = computed(() => evaluatePlan(root.value))
 const attentionCounts = computed(() => {
   const counts = new Map<string, number>()
   for (const tip of tips.value) counts.set(tip.node.id, (counts.get(tip.node.id) ?? 0) + 1)
   return counts
 })
-const selectedNode = ref<PlanNode>(root.value)
+const selectedNode = ref<PlanNode | null>(root.value)
 const selectedTipId = ref<string | null>(null)
 const selectedNodeTips = computed(
-  () => tips.value.filter((tip) => tip.node.id === selectedNode.value.id),
+  () => tips.value.filter((tip) => tip.node.id === selectedNode.value?.id),
 )
 const selectedTip = computed(
   () => tips.value.find((tip) => tip.id === selectedTipId.value) ?? null,
@@ -53,8 +54,9 @@ function formatInteger(value: number): string {
   return integerFormatter.value.format(value)
 }
 
-function tipNodeLabel(tip: HeuristicTip): string {
-  return tip.node.relation ? `${tip.node.type} · ${tip.node.relation}` : tip.node.type
+function nodeLabel(node: PlanNode): string {
+  const target = node.relation ?? node.indexName
+  return `#${nodeNumbers.value.get(node.id)} ${target ? `${node.type} · ${target}` : node.type}`
 }
 
 function openOriginalSource(source: 'json' | 'sql'): void {
@@ -63,12 +65,17 @@ function openOriginalSource(source: 'json' | 'sql'): void {
 }
 
 function selectNode(node: PlanNode): void {
-  const shouldOpenTools = selectedNode.value.id !== node.id || selectedTipId.value === null
+  const shouldOpenTools = selectedNode.value?.id !== node.id || selectedTipId.value === null
   selectedNode.value = node
   if (!selectedNodeTips.value.some((tip) => tip.id === selectedTipId.value)) {
     selectedTipId.value = selectedNodeTips.value[0]?.id ?? null
   }
   if (shouldOpenTools && selectedNodeTips.value.length > 0) toolsOpen.value = true
+}
+
+function clearSelection(): void {
+  selectedNode.value = null
+  selectedTipId.value = null
 }
 
 watch(selectedTipId, () => {
@@ -161,7 +168,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
                   <strong>{{ tip.title }}</strong>
                   <PhCaretRight :size="15" aria-hidden="true" />
                 </span>
-                <span class="analysis-tip-list__node">{{ tipNodeLabel(tip) }}</span>
+                <span class="analysis-tip-list__node">{{ nodeLabel(tip.node) }}</span>
                 <span class="analysis-tip-list__signal">
                   <span class="rule-label">{{ tip.rule }}</span>
                   <span class="analysis-tip-list__metric">{{ tip.metric }}</span>
@@ -176,7 +183,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
           <header class="analysis-tip-detail__heading">
             <span class="rule-label">{{ selectedTip.rule }}</span>
             <h2 id="analysis-tip-title" aria-live="polite" aria-atomic="true">{{ selectedTip.title }}</h2>
-            <p class="analysis-tip-detail__node">{{ tipNodeLabel(selectedTip) }}</p>
+            <p class="analysis-tip-detail__node">{{ nodeLabel(selectedTip.node) }}</p>
           </header>
 
           <dl class="tip-measurements" :aria-label="t('analysis.whatPlanShowed')">
@@ -188,29 +195,6 @@ async function setToolsOpen(open: boolean): Promise<void> {
               </dd>
             </div>
           </dl>
-
-          <nav
-            v-if="selectedNodeTips.length > 1"
-            class="analysis-node-tips"
-            :aria-label="t('analysis.nodeTipsTitle')"
-          >
-            <div class="analysis-node-tips__heading">
-              <h3>{{ t('analysis.nodeTipsTitle') }}</h3>
-              <span class="analysis-tips__count">{{ formatInteger(selectedNodeTips.length) }}</span>
-            </div>
-            <ol>
-              <li v-for="tip in selectedNodeTips" :key="tip.id">
-                <button
-                  type="button"
-                  :aria-pressed="selectedTipId === tip.id"
-                  @click="selectedTipId = tip.id"
-                >
-                  <span>{{ tip.rule }} · {{ tip.title }}</span>
-                  <span class="analysis-node-tips__metric">{{ tip.metric }}</span>
-                </button>
-              </li>
-            </ol>
-          </nav>
 
           <p v-if="selectedTip.node.metrics.loops === 0" class="heuristic-limit">{{ t('analysis.zeroLoops') }}</p>
           <dl v-else class="analysis-tip-structure">
@@ -288,11 +272,13 @@ async function setToolsOpen(open: boolean): Promise<void> {
         <PlanTree
           ref="tree"
           :plan="root"
-          :selected-id="selectedNode.id"
+          :selected-id="selectedNode?.id ?? null"
+          :node-numbers="nodeNumbers"
           :attention-counts="attentionCounts"
           :execution-time-ms="plan.executionTimeMs"
           :planning-time-ms="plan.planningTimeMs"
           @select="selectNode"
+          @deselect="clearSelection"
         >
           <template #actions>
             <button

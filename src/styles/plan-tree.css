@@ -102,6 +102,10 @@
   transition: stroke 120ms ease, stroke-width 120ms ease, transform 120ms ease;
 }
 
+.plan-node--attention .plan-node__surface {
+  stroke: color-mix(in srgb, var(--attention-mark) 60%, var(--border-strong));
+}
+
 .plan-node:hover .plan-node__surface {
   stroke: var(--primary);
 }
@@ -120,13 +124,25 @@
   stroke-width: 2;
 }
 
+.plan-node__attention-surface {
+  fill: var(--attention-soft);
+}
+
 .plan-node__attention-icon {
   color: var(--attention-mark);
 }
 
+.plan-node__attention-count {
+  fill: var(--attention);
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: var(--weight-emphasis);
+}
+
 .plan-node__rows,
 .plan-node__time,
-.plan-node__subtitle {
+.plan-node__subtitle,
+.plan-node__number {
   font-family: var(--font-code);
 }
 
@@ -137,7 +153,8 @@
   font-weight: var(--weight-title);
 }
 
-.plan-node__subtitle {
+.plan-node__subtitle,
+.plan-node__number {
   fill: var(--ink-muted);
   font-size: 12px;
 }
@@ -245,6 +262,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--attention);
+  background: var(--attention-soft);
+  font-size: 12px;
+  font-weight: var(--weight-emphasis);
 }
 
 .plan-node-inspector__attention svg {
