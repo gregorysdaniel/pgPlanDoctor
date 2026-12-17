@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus'
-import { PhArrowRight, PhCaretDown, PhFileArrowUp, PhWarningCircle } from '@phosphor-icons/vue'
+import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElTooltip } from 'element-plus'
+import { PhArrowRight, PhCaretDown, PhFileArrowUp, PhInfo, PhWarningCircle } from '@phosphor-icons/vue'
 import JsonCode from './JsonCode.vue'
 import type { PlanExample } from '../data/planData'
 import { useI18n } from '../i18n'
@@ -17,8 +17,10 @@ const emit = defineEmits<{
 }>()
 
 const model = defineModel<string>({ required: true })
+const sql = defineModel<string>('sql', { required: true })
 const { locale, t } = useI18n()
 const editor = ref<HTMLTextAreaElement | null>(null)
+const sqlPurposeTooltip = ref<InstanceType<typeof ElTooltip> | null>(null)
 const scrollTop = ref(0)
 const scrollLeft = ref(0)
 // Evita criar milhares de elementos para planos grandes. A área de texto continua editável.
@@ -34,6 +36,11 @@ function replaceInput(source: string): void {
   editorError.value = null
   model.value = source
   void focusInput()
+}
+
+function clearInputs(): void {
+  sql.value = ''
+  replaceInput('')
 }
 
 async function importFile(): Promise<void> {
@@ -71,9 +78,10 @@ function loadExample(command: string | number | object): void {
 
 function onExampleMenuVisibilityChange(visible: boolean): void {
   if (visible || !selectedExample) return
-  const source = selectedExample.source
+  const example = selectedExample
   selectedExample = undefined
-  replaceInput(source)
+  sql.value = example.sql
+  replaceInput(example.source)
 }
 
 async function focusInput(): Promise<void> {
@@ -163,13 +171,49 @@ watch(message, (error) => {
       <PhWarningCircle :size="18" weight="bold" aria-hidden="true" />
       <span>{{ message }}</span>
     </p>
-
-    <div class="plan-editor__actions">
-      <button v-if="model" type="button" @click="replaceInput('')">{{ t('input.clear') }}</button>
-      <ElButton class="plan-analyze" :loading="loading" @click="analyze">
-        {{ t('input.analyze') }}
-        <PhArrowRight v-if="!loading" :size="15" aria-hidden="true" />
-      </ElButton>
-    </div>
   </section>
+
+  <section class="plan-editor plan-editor__sql" aria-labelledby="original-sql-label">
+    <header class="plan-editor__sql-heading">
+      <label id="original-sql-label" for="original-sql">{{ t('input.sqlLabel') }}</label>
+      <ElTooltip
+        ref="sqlPurposeTooltip"
+        :content="t('input.originalSqlPurpose')"
+        :trigger="['hover', 'focus']"
+        :teleported="false"
+        placement="top"
+        effect="light"
+      >
+        <button
+          type="button"
+          class="plan-editor__sql-help"
+          :aria-label="t('input.originalSqlHelp')"
+          @keydown.esc.stop="sqlPurposeTooltip?.onClose()"
+        >
+          <PhInfo :size="16" aria-hidden="true" />
+        </button>
+      </ElTooltip>
+    </header>
+    <textarea
+      id="original-sql"
+      v-model="sql"
+      rows="3"
+      :placeholder="t('input.originalSqlHint')"
+      aria-keyshortcuts="Control+Enter Meta+Enter"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      wrap="off"
+      @keydown.ctrl.enter.prevent="analyze"
+      @keydown.meta.enter.prevent="analyze"
+    ></textarea>
+  </section>
+
+  <div class="plan-editor__actions">
+    <button v-if="model || sql" type="button" @click="clearInputs">{{ t('input.clear') }}</button>
+    <ElButton class="plan-analyze" :loading="loading" @click="analyze">
+      {{ t('input.analyze') }}
+      <PhArrowRight v-if="!loading" :size="15" aria-hidden="true" />
+    </ElButton>
+  </div>
 </template>

@@ -145,7 +145,8 @@
   .language-menu-button,
   .theme-button,
   .copy-sql,
-  .plan-editor button:not(.el-button) {
+  .plan-editor__header button,
+  .plan-editor__actions button:not(.el-button) {
     min-width: 44px;
     min-height: 44px;
   }
@@ -178,13 +179,13 @@
   }
 
   .code-editor {
-    --editor-min-height: 164px;
-    --editor-max-height: clamp(220px, 45dvh, 440px);
-    --editor-empty-height: 124px;
+    --editor-min-height: 124px;
+    --editor-max-height: clamp(var(--editor-min-height), 32dvh, 280px);
   }
 
   .code-editor__mirror pre,
-  .code-editor__textarea {
+  .code-editor__textarea,
+  .plan-editor__sql textarea {
     font-size: 16px;
   }
 }
@@ -401,6 +402,15 @@
 }
 
 @media (max-width: 440px) {
+  .graph-pane__header:has(.graph-pane__view-sql) {
+    flex-wrap: wrap;
+  }
+
+  .graph-pane__header:has(.graph-pane__view-sql) .graph-pane__title-row {
+    flex-basis: 100%;
+    min-height: 32px;
+  }
+
   .plan-tree-toolbar__zoom {
     display: none;
   }

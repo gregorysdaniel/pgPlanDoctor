@@ -9,7 +9,7 @@ import PlanAnalysisView from '../views/PlanAnalysisView.vue'
 import PlanInputView from '../views/PlanInputView.vue'
 import { locale, translate } from '../i18n'
 
-const { loadedPlan } = usePlanSession()
+const { loadedAnalysis } = usePlanSession()
 
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -30,7 +30,7 @@ export const router = createRouter({
       name: 'analysis',
       component: PlanAnalysisView,
       meta: { titleKey: 'title.analysis', section: 'input' },
-      beforeEnter: () => loadedPlan.value !== null || { name: 'input' },
+      beforeEnter: () => loadedAnalysis.value !== null || { name: 'input' },
     },
     {
       path: '/aprender',

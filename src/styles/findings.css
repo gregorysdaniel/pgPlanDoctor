@@ -347,7 +347,7 @@
   line-height: 1.5;
 }
 
-.original-plan-dialog pre {
+.original-source-dialog pre {
   max-height: 65vh;
   margin: 0;
   overflow: auto;

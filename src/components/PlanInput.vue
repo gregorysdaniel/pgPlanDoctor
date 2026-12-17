@@ -19,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const model = defineModel<string>({ required: true })
+const sql = defineModel<string>('sql', { required: true })
 const { t } = useI18n()
 const planExamples = computed(getPlanExamples)
 </script>
@@ -40,6 +41,7 @@ const planExamples = computed(getPlanExamples)
       <div class="input-workspace__main">
         <PlanJsonEditor
           v-model="model"
+          v-model:sql="sql"
           :error="error"
           :loading="loading"
           :examples="planExamples"
