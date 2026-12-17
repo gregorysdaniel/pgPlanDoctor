@@ -153,6 +153,17 @@
   font-weight: var(--weight-title);
 }
 
+.plan-node__overview {
+  fill: var(--ink);
+  font-family: var(--font-code);
+  font-size: 30px;
+  font-weight: var(--weight-title);
+}
+
+.plan-node__overview-number {
+  fill: var(--ink-muted);
+}
+
 .plan-node__subtitle,
 .plan-node__number {
   fill: var(--ink-muted);
@@ -516,6 +527,12 @@
 .plan-output__title {
   fill: var(--ink);
   font-size: 14px;
+  font-weight: var(--weight-title);
+}
+
+.plan-output__overview {
+  fill: var(--ink);
+  font-size: 30px;
   font-weight: var(--weight-title);
 }
 

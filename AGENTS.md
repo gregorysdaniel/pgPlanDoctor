@@ -98,7 +98,7 @@ Preserve o fluxo horizontal das folhas à esquerda para o resultado à direita. 
 
 Mantenha expansão local dos operadores, abas condicionais, expressões completas e separação entre valores observados, estimados e totais. A expansão considera as dimensões reais dos nós e preserva a posição do operador acionado.
 
-O zoom altera a transformação geométrica, mantendo o conteúdo. Preserve pan, zoom pela roda do mouse e pelos botões de aumentar e diminuir, e o ajuste à tela, que reenquadra a árvore como na abertura.
+O zoom altera a transformação geométrica, sem mudar as dimensões dos nós. Abaixo de 50%, os nós compactos mostram somente o número e a operação, em texto maior, com a barra de tempo e o contorno de atenção; os nós expandidos mantêm o conteúdo. Preserve pan, zoom pela roda do mouse e pelos botões de aumentar e diminuir, e o ajuste à tela, que reenquadra a árvore como na abertura.
 
 O painel de pontos de atenção fica à esquerda e alterna entre lista e detalhe. A lista e o detalhe são organizados por nó: cada nó é um item da lista, e seu detalhe reúne todos os achados, recolhidos ao selecionar o nó e com no máximo um expandido por vez. Um achado único aparece sempre aberto. Expandir outro achado do nó ou recolher o painel preserva a câmera. Selecionar um nó ou achado na lista centraliza seu operador.
 
