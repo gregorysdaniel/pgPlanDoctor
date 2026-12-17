@@ -34,9 +34,14 @@ WHERE status = 'pending'::text;`,
       id: 'repeated-inner-work',
       title: translate('example.repeated.title'),
       source: JSON.stringify(repeatedWorkExample, null, 2),
-      sql: `SELECT *
-FROM customers
-JOIN orders ON orders.customer_id = customers.id;`,
+      sql: `SELECT customer.id, customer.name, totals.total_amount
+FROM customers AS customer
+JOIN LATERAL (
+  SELECT sum(orders.amount) AS total_amount
+  FROM orders
+  WHERE orders.customer_id = customer.id
+) AS totals ON true
+WHERE customer.id <= 100;`,
     },
   ]
 }
