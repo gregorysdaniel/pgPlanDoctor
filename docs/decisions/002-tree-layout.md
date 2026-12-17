@@ -12,4 +12,4 @@ O parser produz a árvore de operadores com identificadores únicos. O D3 calcul
 
 ## Consequências
 
-As heurísticas percorrem somente operadores do plano. A expansão exige medir os nós e compensar o deslocamento do operador acionado. Mover a câmera ou alterar o zoom preserva os dados e o conteúdo dos nós.
+As heurísticas percorrem somente operadores do plano. A expansão exige medir os nós e compensar o deslocamento do operador acionado. Mover a câmera ou alterar o zoom preserva os dados e as dimensões dos nós. Em escalas reduzidas, os nós compactos mostram somente o número e a operação, sem recalcular o layout.
