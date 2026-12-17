@@ -2,7 +2,6 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElTooltip } from 'element-plus'
 import { PhArrowRight, PhCaretDown, PhFileArrowUp, PhInfo, PhWarningCircle } from '@phosphor-icons/vue'
-import JsonCode from './JsonCode.vue'
 import type { PlanExample } from '../data/planData'
 import { useI18n } from '../i18n'
 
@@ -18,20 +17,15 @@ const emit = defineEmits<{
 
 const model = defineModel<string>({ required: true })
 const sql = defineModel<string>('sql', { required: true })
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const editor = ref<HTMLTextAreaElement | null>(null)
 const sqlPurposeTooltip = ref<InstanceType<typeof ElTooltip> | null>(null)
-const scrollTop = ref(0)
-const scrollLeft = ref(0)
-// Evita criar milhares de elementos para planos grandes. A área de texto continua editável.
-const highlightLimit = 65_536
-const highlighted = computed(() => model.value.length > 0 && model.value.length <= highlightLimit)
 let selectedExample: PlanExample | undefined
 const fileInput = ref<HTMLInputElement | null>(null)
 const editorError = ref<'required' | 'importError' | null>(null)
 const message = computed(() => editorError.value ? t('input.' + editorError.value) : props.error)
 const lineCount = computed(() => model.value.split(/\r\n?|\n/).length)
-const number = computed(() => new Intl.NumberFormat(locale.value))
+
 function replaceInput(source: string): void {
   editorError.value = null
   model.value = source
@@ -54,11 +48,6 @@ async function importFile(): Promise<void> {
   } catch {
     editorError.value = 'importError'
   }
-}
-
-function synchronizeScroll(): void {
-  scrollTop.value = editor.value?.scrollTop ?? 0
-  scrollLeft.value = editor.value?.scrollLeft ?? 0
 }
 
 function analyze(): void {
@@ -93,10 +82,8 @@ async function focusInput(): Promise<void> {
   editor.value.focus()
   editor.value.scrollTop = 0
   editor.value.scrollLeft = 0
-  synchronizeScroll()
 }
 
-watch(model, synchronizeScroll, { flush: 'post' })
 watch(message, (error) => {
   if (error) editor.value?.focus({ preventScroll: true })
 }, { flush: 'post' })
@@ -139,14 +126,6 @@ watch(message, (error) => {
       :class="{ 'code-editor--empty': !model, 'code-editor--invalid': message }"
       :style="{ '--editor-lines': lineCount }"
     >
-      <div v-if="model" class="code-editor__gutter" aria-hidden="true">
-        <div :style="{ transform: `translateY(-${scrollTop}px)` }">
-          <span v-for="line in lineCount" :key="line">{{ number.format(line) }}</span>
-        </div>
-      </div>
-      <div v-if="highlighted" class="code-editor__mirror" aria-hidden="true">
-        <pre :style="{ transform: `translate(${-scrollLeft}px, ${-scrollTop}px)` }"><JsonCode :source="model" /></pre>
-      </div>
       <textarea
         ref="editor"
         v-model="model"
@@ -163,7 +142,6 @@ watch(message, (error) => {
         @input="editorError = null"
         @keydown.ctrl.enter.prevent="analyze"
         @keydown.meta.enter.prevent="analyze"
-        @scroll="synchronizeScroll"
       ></textarea>
     </div>
 

@@ -138,6 +138,8 @@
 }
 
 .plan-editor {
+  --line-height: 24px;
+  --editor-font: 14px/var(--line-height) var(--font-code);
   border: 1px solid var(--border-strong);
   border-radius: var(--panel-radius);
   background: var(--surface);
@@ -166,8 +168,6 @@
 }
 
 .code-editor {
-  --gutter: 48px;
-  --line-height: 24px;
   --editor-padding: 16px;
   --editor-min-height: 200px;
   --editor-max-height: clamp(144px, calc(100dvh - 360px), 360px);
@@ -181,14 +181,12 @@
     ),
     var(--editor-max-height)
   );
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   border-top: 1px solid var(--border);
   background: var(--code-surface);
 }
 
 .code-editor--empty {
-  --gutter: 0px;
   height: min(var(--editor-min-height), var(--editor-max-height));
 }
 
@@ -202,26 +200,7 @@
   outline-color: var(--danger);
 }
 
-.code-editor__gutter {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--gutter);
-  overflow: hidden;
-  padding: var(--editor-padding) 8px 0 0;
-  border-right: 1px solid var(--border);
-  color: var(--ink-faint);
-  font: var(--text-label)/var(--line-height) var(--font-code);
-  text-align: right;
-  user-select: none;
-}
-
-.code-editor__gutter span {
-  display: block;
-}
-
-.code-editor__textarea,
-.code-editor__mirror pre {
-  grid-area: 1 / 2;
+.code-editor__textarea {
   min-width: 0;
   min-height: 0;
   width: 100%;
@@ -233,30 +212,11 @@
   resize: none;
   color: var(--ink);
   background: transparent;
-  font: 14px/var(--line-height) var(--font-code);
+  font: var(--editor-font);
   white-space: pre;
   tab-size: 2;
   font-variant-ligatures: none;
   overflow: auto;
-}
-
-.code-editor__mirror {
-  position: absolute;
-  inset: 0;
-  grid-area: 1 / 2;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.code-editor__mirror pre {
-  overflow: visible;
-}
-
-.code-editor__mirror + textarea {
-  position: relative;
-  color: transparent;
-  caret-color: var(--ink);
 }
 
 .code-editor__textarea::selection {
@@ -267,14 +227,6 @@
 .code-editor__textarea::placeholder {
   color: var(--ink-muted);
   font-family: var(--font-ui);
-}
-
-.json-key {
-  color: var(--primary);
-}
-
-.json-string {
-  color: var(--success);
 }
 
 .code-editor__textarea:focus-visible {
@@ -326,7 +278,8 @@
   border-top: 1px solid var(--border);
   color: var(--ink);
   background: var(--code-surface);
-  font: var(--text-body)/1.5 var(--font-code);
+  font: var(--editor-font);
+  font-variant-ligatures: none;
   tab-size: 2;
   white-space: pre;
   overflow: auto;

@@ -20,7 +20,6 @@ App.vue
     │   └── PlanInput.vue
     │       ├── PlanReference.vue
     │       ├── PlanJsonEditor.vue
-    │       │   └── JsonCode.vue
     │       └── RecentPlanList.vue
     ├── PlanAnalysisView.vue
     │   └── PlanAnalysis.vue
@@ -48,9 +47,9 @@ O histórico por hash permite abrir e atualizar essas URLs sem exigir que o serv
 
 `composables/usePlanSession.ts` mantém o JSON informado, o plano convertido e a mensagem de erro enquanto a aplicação está aberta. Isso permite navegar entre entrada e análise sem colocar esses dados na URL e sem atribuir ao `App.vue` a responsabilidade pelo parser.
 
-`PlanInput.vue` reúne o aviso de execução, a ajuda para gerar o JSON, o editor e o histórico. `PlanJsonEditor.vue` mantém a entrada, a numeração de linhas, o seletor de exemplos e os erros associados ao campo. Tanto a leitura local de um arquivo com `File.text()` quanto a escolha de exemplo preenchem e focalizam o editor. A análise começa pelo botão ou por Ctrl/⌘ + Enter.
+`PlanInput.vue` reúne o aviso de execução, a ajuda para gerar o JSON, o editor e o histórico. `PlanJsonEditor.vue` mantém a entrada, o seletor de exemplos e os erros associados ao campo. Tanto a leitura local de um arquivo com `File.text()` quanto a escolha de exemplo preenchem e focalizam o editor. A análise começa pelo botão ou por Ctrl/⌘ + Enter.
 
-A área de texto nativa controla edição, seleção e rolagem. `JsonCode.vue` destaca chaves e valores em uma camada visual que acompanha os dois eixos da rolagem. A camada usa interpolação de texto e não interpreta HTML. Para entradas acima de 65.536 unidades UTF-16, o editor usa texto simples para limitar a quantidade de elementos no DOM. A numeração acompanha as linhas do campo. O parser recebe a entrada original.
+A área de texto nativa controla edição, seleção e rolagem. O texto aparece sem coloração de sintaxe nem numeração de linhas, seja um exemplo ou um plano informado. O parser recebe a entrada original.
 
 `PlanReference.vue` apresenta o SQL e o link para o guia ao lado do editor, na seção “Como obter o JSON”. O botão de cópia usa a área de transferência do navegador. `RecentPlanList.vue` aparece abaixo do editor e informa onde os planos aparecerão quando o histórico está vazio. A página Sobre usa os identificadores de `data/rules.ts` para exibir os critérios das heurísticas.
 
