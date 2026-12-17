@@ -7,6 +7,7 @@ import { useI18n } from '../i18n'
 
 const props = defineProps<{
   node: PlanNode
+  number: number
   attentionCount: number
   timeShare: string
 }>()
@@ -196,6 +197,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <strong>{{ node.type }}</strong>
       </button>
       <span class="plan-node-inspector__identity">
+        <span>#{{ number }}</span>
         <span
           v-if="attentionCount > 0"
           class="plan-node-inspector__attention"

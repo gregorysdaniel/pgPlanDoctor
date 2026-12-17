@@ -7,13 +7,14 @@ import {
   PhMagnifyingGlassPlus,
   PhWarningCircle,
 } from '@phosphor-icons/vue'
-import type { PlanNode } from '../domain/plan'
+import { accumulatedTime, timeBand, timeShare, type PlanNode } from '../domain/plan'
 import PlanNodeDetails from './PlanNodeDetails.vue'
 import { useI18n } from '../i18n'
 
 const props = defineProps<{
   plan: PlanNode
-  selectedId: string
+  selectedId: string | null
+  nodeNumbers: ReadonlyMap<string, number>
   attentionCounts: ReadonlyMap<string, number>
   executionTimeMs?: number
   planningTimeMs?: number
@@ -21,6 +22,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [node: PlanNode]
+  deselect: []
 }>()
 
 const { locale, t } = useI18n()
@@ -50,6 +52,7 @@ const outputGap = 34
 const minimumScale = 0.16
 const readableMinimumScale = 0.9
 const maximumScale = 2.4
+const clickTolerance = 4
 
 const rowFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const decimalFormatter = computed(
@@ -63,7 +66,7 @@ const timeFormatter = computed(
 )
 
 let resizeObserver: ResizeObserver | null = null
-let dragOrigin: { clientX: number; clientY: number; x: number; y: number } | null = null
+let dragOrigin: { clientX: number; clientY: number; x: number; y: number; moved: boolean } | null = null
 let hasInitialFit = false
 let resizeAnchor: { id: string; x: number; y: number } | null = null
 
@@ -179,7 +182,6 @@ const layout = computed(() => {
 const viewportTransform = computed(
   () => `translate(${translateX.value} ${translateY.value}) scale(${zoom.value})`,
 )
-const planTime = computed(() => accumulatedTime(props.plan))
 // Sem Execution Time, o tempo total seria o da raiz, que o próprio nó raiz já mostra.
 const outputTimes = computed(() => [
   ...(props.executionTimeMs !== undefined
@@ -191,25 +193,12 @@ const outputTimes = computed(() => [
 ])
 const outputHeight = computed(() => 76 + outputTimes.value.length * 23)
 
-function accumulatedTime(node: PlanNode): number {
-  return node.metrics.totalTimeMs * node.metrics.loops
-}
-
 function accumulatedRows(node: PlanNode): number {
   return node.metrics.actualRows * node.metrics.loops
 }
 
 function timeRatio(node: PlanNode): number {
-  if (planTime.value === 0) return 0
-  return Math.min(1, accumulatedTime(node) / planTime.value)
-}
-
-function timeBand(node: PlanNode): 'low' | 'medium' | 'high' | 'dominant' {
-  const ratio = timeRatio(node)
-  if (ratio < 0.1) return 'low'
-  if (ratio < 0.3) return 'medium'
-  if (ratio < 0.6) return 'high'
-  return 'dominant'
+  return Math.min(1, timeShare(node, props.plan))
 }
 
 function formatTimeValue(value: number): string {
@@ -223,8 +212,7 @@ function formatTime(node: PlanNode): string {
 }
 
 function formatTimeShare(node: PlanNode): string {
-  if (planTime.value === 0) return '0%'
-  return `${decimalFormatter.value.format((accumulatedTime(node) / planTime.value) * 100)}%`
+  return `${decimalFormatter.value.format(timeShare(node, props.plan) * 100)}%`
 }
 
 function formatRows(node: PlanNode): string {
@@ -301,7 +289,7 @@ function resizeExpanded(node: PlanNode, height: number): void {
   const scheduleAnchor = resizeAnchor === null
   if (scheduleAnchor) {
     const selected = layout.value.nodes.find(item => item.node.data.id === props.selectedId)
-    if (selected) resizeAnchor = { id: props.selectedId, x: selected.x, y: selected.y }
+    if (selected) resizeAnchor = { id: selected.node.data.id, x: selected.x, y: selected.y }
   }
   const next = new Map(expandedHeights.value)
   next.set(node.id, height)
@@ -319,9 +307,10 @@ function resizeExpanded(node: PlanNode, height: number): void {
 }
 
 function accessibleLabel(node: PlanNode): string {
+  const name = `#${props.nodeNumbers.get(node.id)} ${node.type}`
   const label = node.metrics.loops
-    ? [node.type, subtitle(node), formatRows(node), formatTime(node)].filter(Boolean).join(', ')
-    : [node.type, subtitle(node), t('analysis.notRun')].filter(Boolean).join(', ')
+    ? [name, subtitle(node), formatRows(node), formatTime(node)].filter(Boolean).join(', ')
+    : [name, subtitle(node), t('analysis.notRun')].filter(Boolean).join(', ')
   const count = attentionCount(node)
   return count > 0
     ? `${label}, ${t(count === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count })}`
@@ -405,6 +394,7 @@ function onPointerDown(event: PointerEvent): void {
     clientY: event.clientY,
     x: translateX.value,
     y: translateY.value,
+    moved: false,
   }
   isPanning.value = true
   viewport.value?.setPointerCapture(event.pointerId)
@@ -412,8 +402,18 @@ function onPointerDown(event: PointerEvent): void {
 
 function onPointerMove(event: PointerEvent): void {
   if (!dragOrigin) return
-  translateX.value = dragOrigin.x + event.clientX - dragOrigin.clientX
-  translateY.value = dragOrigin.y + event.clientY - dragOrigin.clientY
+  const deltaX = event.clientX - dragOrigin.clientX
+  const deltaY = event.clientY - dragOrigin.clientY
+  if (Math.hypot(deltaX, deltaY) > clickTolerance) dragOrigin.moved = true
+  if (!dragOrigin.moved) return
+  translateX.value = dragOrigin.x + deltaX
+  translateY.value = dragOrigin.y + deltaY
+}
+
+function onPointerUp(event: PointerEvent): void {
+  const clickedEmptyArea = dragOrigin !== null && !dragOrigin.moved
+  endPan(event)
+  if (clickedEmptyArea) emit('deselect')
 }
 
 function endPan(event: PointerEvent): void {
@@ -457,7 +457,7 @@ defineExpose({ focusNode })
       @wheel.prevent="onWheel"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
-      @pointerup="endPan"
+      @pointerup="onPointerUp"
       @pointercancel="endPan"
       @dblclick.self="fitForReading"
     >
@@ -529,17 +529,20 @@ defineExpose({ focusNode })
           <title>{{ accessibleLabel(item.node.data) }}</title>
 
           <template v-if="!expandedIds.has(item.node.data.id)">
-            <PhWarningCircle
+            <g
               v-if="attentionCount(item.node.data)"
-              class="plan-node__attention-icon"
-              :x="nodeWidth / 2 - 33"
-              :y="topOf(item.node.data) + 12"
-              :size="18"
-              weight="bold"
+              class="plan-node__attention"
+              :transform="`translate(${nodeWidth / 2 - 45}, ${topOf(item.node.data) + 10})`"
               aria-hidden="true"
-            />
+            >
+              <rect class="plan-node__attention-surface" width="36" height="23" rx="3" />
+              <PhWarningCircle class="plan-node__attention-icon" x="5" y="4" :size="15" weight="bold" />
+              <text class="plan-node__attention-count" x="27" y="16" text-anchor="middle">
+                {{ attentionCount(item.node.data) }}
+              </text>
+            </g>
             <text class="plan-node__title" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 27">
-              {{ truncate(item.node.data.type, 18) }}
+              {{ truncate(item.node.data.type, attentionCount(item.node.data) ? 17 : 18) }}
             </text>
             <text
               v-if="subtitle(item.node.data)"
@@ -547,7 +550,15 @@ defineExpose({ focusNode })
               :x="-nodeWidth / 2 + 15"
               :y="topOf(item.node.data) + 52"
             >
-              {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 25) }}
+              {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 21) }}
+            </text>
+            <text
+              class="plan-node__number"
+              :x="nodeWidth / 2 - 15"
+              :y="topOf(item.node.data) + 52"
+              text-anchor="end"
+            >
+              #{{ nodeNumbers.get(item.node.data.id) }}
             </text>
             <text class="plan-node__rows" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 80">
               {{ truncate(compactRows(item.node.data), 24) }}
@@ -572,7 +583,7 @@ defineExpose({ focusNode })
               height="4"
             />
             <rect
-              :class="`plan-node__time-value plan-node__time-value--${timeBand(item.node.data)}`"
+              :class="`plan-node__time-value plan-node__time-value--${timeBand(item.node.data, plan)}`"
               :x="-nodeWidth / 2"
               :y="compactBottom(item.node.data) - 4"
               :width="nodeWidth * timeRatio(item.node.data)"
@@ -589,6 +600,7 @@ defineExpose({ focusNode })
           >
             <PlanNodeDetails
               :node="item.node.data"
+              :number="nodeNumbers.get(item.node.data.id) ?? 0"
               :attention-count="attentionCount(item.node.data)"
               :time-share="formatTimeShare(item.node.data)"
               @toggle="toggleExpanded(item.node.data)"

@@ -1,4 +1,4 @@
-import type { PlanNode } from './plan'
+import { accumulatedTime, type PlanNode } from './plan'
 import { locale, translate } from '../i18n'
 
 interface EvidenceValue {
@@ -41,10 +41,6 @@ const functionInFilterPattern = /\b(lower|upper|date_trunc|coalesce|substring|tr
 
 function accumulatedRows(node: PlanNode): number {
   return node.metrics.actualRows * node.metrics.loops
-}
-
-function accumulatedTime(node: PlanNode): number {
-  return node.metrics.totalTimeMs * node.metrics.loops
 }
 
 function calculateQError(estimatedRows: number, actualRows: number): number {
