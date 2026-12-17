@@ -58,6 +58,19 @@ function getFilterFunction(node: PlanNode): string | null {
   return node.filter?.match(functionInFilterPattern)?.[1]?.toLowerCase() ?? null
 }
 
+interface IndexedLookup {
+  indexName: string
+  relation?: string
+}
+
+// O índice da busca pode estar abaixo do ramo interno, como em Aggregate > Bitmap Heap Scan > Bitmap Index Scan.
+function findIndexedLookup(node: PlanNode, relation = node.relation): IndexedLookup | null {
+  if (node.indexName && node.indexCondition) return { indexName: node.indexName, relation }
+  if (node.children?.length !== 1) return null
+  const child = node.children[0]
+  return findIndexedLookup(child, child.relation ?? relation)
+}
+
 export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
   const tips: HeuristicTip[] = []
   const integerFormatter = new Intl.NumberFormat(locale.value)
@@ -258,6 +271,8 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
     if (node.type === 'Nested Loop' && node.children && node.children.length >= 2) {
       const innerNode = node.children[1]
       const innerTime = accumulatedTime(innerNode)
+      const lookup = findIndexedLookup(innerNode)
+      const outerRelation = node.children[0].relation
 
       if (innerNode.metrics.loops >= MINIMUM_INNER_LOOPS && innerTime >= MINIMUM_INNER_TIME_MS) {
         tips.push({
@@ -274,12 +289,20 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           node: innerNode,
           interpretation: translate('heuristic.r06.interpretation'),
           suggestion: {
-            prefix: innerNode.indexName
-              ? translate('heuristic.r06.indexPrefix')
+            prefix: lookup
+              ? translate(lookup.relation ? 'heuristic.r06.indexRelationPrefix' : 'heuristic.r06.indexPrefix', {
+                  relation: lookup.relation ?? '',
+                })
               : translate('heuristic.r06.prefix'),
-            technicalTerm: translate(innerNode.indexName ? 'heuristic.r06.indexTerm' : 'heuristic.r06.term'),
-            suffix: innerNode.indexName
-              ? translate('heuristic.r06.indexSuffix', { index: innerNode.indexName })
+            technicalTerm: translate(lookup ? 'heuristic.r06.indexTerm' : 'heuristic.r06.term'),
+            suffix: lookup
+              ? translate('heuristic.r06.indexSuffix', {
+                  index: lookup.indexName,
+                  outer: outerRelation
+                    ? translate('heuristic.r06.outerRelation', { relation: outerRelation })
+                    : translate('heuristic.r06.outerSide'),
+                  loops: count(innerNode.metrics.loops),
+                })
               : translate('heuristic.r06.suffix'),
             explanation: translate('heuristic.r06.explanation'),
             glossaryId: 'index',

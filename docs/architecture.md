@@ -83,7 +83,7 @@ Quando um nó é selecionado, `PlanTree.vue` o envia para `PlanAnalysis.vue`. O 
 
 ## Heurísticas
 
-As seis regras heurísticas ficam em `domain/heuristics.ts` e percorrem a árvore recursivamente. Cada resultado mantém uma referência ao nó que produziu o sinal, o código da regra e as medições que a regra avaliou. A regra R06 leva em conta o nome do índice ao formular a sugestão. O código da regra leva à linha correspondente da tabela em Sobre.
+As seis regras heurísticas ficam em `domain/heuristics.ts` e percorrem a árvore recursivamente. Cada resultado mantém uma referência ao nó que produziu o sinal, o código da regra e as medições que a regra avaliou. A regra R06 sugere um índice para junção. Quando a busca interna já usa um índice, mesmo em um operador abaixo do ramo interno, a sugestão passa a ser reduzir as repetições; a condição de acionamento é a mesma nos dois casos. O código da regra leva à linha correspondente da tabela em Sobre.
 
 Uma regra não afirma que determinada alteração resolverá o problema. O conteúdo é dividido em evidência, interpretação, próximo passo e forma de validação. Termos técnicos possuem explicação curta e link para a documentação oficial.
 
