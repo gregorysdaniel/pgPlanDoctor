@@ -11,7 +11,6 @@ import RecentPlanList from './RecentPlanList.vue'
 defineProps<{
   error: string | null
   loading?: boolean
-  recentPlans: readonly RecentPlan[]
 }>()
 
 const emit = defineEmits<{
@@ -32,14 +31,13 @@ const planExamples = computed(getPlanExamples)
         <p class="input-intro__description">{{ t('input.description') }}</p>
         <PlanReference />
         <p class="input-intro__privacy">{{ t('input.localDetail') }}</p>
-      </div>
-
-      <div class="input-workspace__main">
         <div class="input-execution-warning" role="note">
           <PhWarningCircle :size="17" weight="bold" aria-hidden="true" />
           <p><strong>{{ t('input.warningTitle') }}</strong> {{ t('input.warningText') }}</p>
         </div>
+      </div>
 
+      <div class="input-workspace__main">
         <PlanJsonEditor
           v-model="model"
           :error="error"
@@ -48,7 +46,7 @@ const planExamples = computed(getPlanExamples)
           @analyze="emit('analyze')"
         />
 
-        <RecentPlanList v-if="recentPlans.length" :plans="recentPlans" @open="emit('openRecentPlan', $event)" />
+        <RecentPlanList @open="emit('openRecentPlan', $event)" />
       </div>
     </div>
   </main>

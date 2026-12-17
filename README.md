@@ -12,7 +12,8 @@ Para explorar a interface sem acessar um banco, selecione um plano em **Exemplos
 
 ```sql
 EXPLAIN (ANALYZE, FORMAT JSON)
-SELECT * FROM orders WHERE customer_id = 42;
+SELECT * FROM your_table
+WHERE your_column = 42;
 ```
 
 1. Cole a saída JSON no editor ou use **Importar** para abrir um arquivo local.
@@ -30,7 +31,7 @@ Use a roda do mouse ou os botões de zoom para mudar a escala, arraste o fundo p
 
 ## Histórico e privacidade
 
-O navegador mantém até dez planos recentes no `localStorage`. Analisar novamente o mesmo JSON atualiza sua posição. O histórico pode conter nomes de tabelas, filtros e valores presentes nas expressões. Em uma máquina compartilhada, limpe os dados do site para remover os planos salvos. **Limpar** no editor apaga apenas a entrada atual.
+O navegador mantém até dez planos recentes no `localStorage`. Analisar novamente o mesmo JSON atualiza sua posição. O histórico pode conter nomes de tabelas, filtros e valores presentes nas expressões. Use **Limpar histórico**, em **Planos recentes**, para remover os planos salvos. **Limpar** no editor apaga apenas a entrada atual.
 
 ## Heurísticas e benchmark
 

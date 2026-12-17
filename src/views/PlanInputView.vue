@@ -10,7 +10,7 @@ import { useI18n } from '../i18n'
 
 const router = useRouter()
 const { explainInput, loadedPlan, parseError } = usePlanSession()
-const { recentPlans, addRecentPlan } = useRecentPlans()
+const { addRecentPlan } = useRecentPlans()
 const { t } = useI18n()
 
 watch(explainInput, () => { parseError.value = null }, { flush: 'sync' })
@@ -51,7 +51,6 @@ async function openRecentPlan(recentPlan: RecentPlan): Promise<void> {
   <PlanInput
     v-model="explainInput"
     :error="parseError"
-    :recent-plans="recentPlans"
     @analyze="analyzePlan"
     @open-recent-plan="openRecentPlan"
   />

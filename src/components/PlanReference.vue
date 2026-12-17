@@ -34,8 +34,8 @@ onBeforeUnmount(() => clearTimeout(timeout))
     </header>
     <p>{{ t('input.sqlHint') }}</p>
     <pre ref="sql" class="sql-reference"><code>EXPLAIN (ANALYZE, FORMAT JSON)
-SELECT * FROM orders
-WHERE customer_id = 42;</code></pre>
+SELECT * FROM your_table
+WHERE your_column = 42;</code></pre>
     <RouterLink :to="{ name: 'learning-article', params: { slug: 'como-gerar-e-percorrer-um-plano' } }">
       {{ t('input.guide') }}
     </RouterLink>

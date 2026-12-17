@@ -134,7 +134,7 @@ const portugueseLearningArticles: LearningArticle[] = [
           'A opção <code>FORMAT JSON</code> produz uma saída que pode ser processada por ferramentas. O campo <code>Node Type</code> identifica o operador e a lista <code>Plans</code>, quando presente, reúne seus nós filhos.',
           'Substitua o <code>SELECT</code> pela consulta que deseja medir. Para incluir contadores de blocos encontrados em memória e lidos durante a execução, adicione a opção <code>BUFFERS</code>.',
         ],
-        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM orders WHERE customer_id = 42;',
+        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM your_table\nWHERE your_column = 42;',
         source: explainCommandReference,
       },
       {
@@ -367,7 +367,7 @@ const englishLearningArticles: LearningArticle[] = [
           'The <code>FORMAT JSON</code> option produces output that tools can process. The <code>Node Type</code> field identifies the operator, and the <code>Plans</code> list, when present, contains its child nodes.',
           'Replace the <code>SELECT</code> with the query you want to measure. To include counts of blocks found in memory and blocks read during execution, add the <code>BUFFERS</code> option.',
         ],
-        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM orders WHERE customer_id = 42;',
+        code: 'EXPLAIN (ANALYZE, FORMAT JSON)\nSELECT * FROM your_table\nWHERE your_column = 42;',
         source: explainCommandReferenceEn,
       },
       {

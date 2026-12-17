@@ -90,7 +90,7 @@ Apresente evidência, interpretação, próximo passo e forma de validação sep
 
 ### Entrada
 
-Mantenha o aviso de execução acima do editor, o seletor de exemplos no cabeçalho do campo e os planos recentes abaixo da entrada. Carregar um exemplo preenche e focaliza o editor; a análise começa pela ação explícita de analisar. Preserve a sincronização da numeração e a rolagem horizontal de linhas longas. Erros devem ficar associados ao campo sem apagar a entrada.
+Mantenha o aviso de execução na coluna de apresentação, o seletor de exemplos no cabeçalho do campo e os planos recentes abaixo da entrada. Carregar um exemplo preenche e focaliza o editor; a análise começa pela ação explícita de analisar. Preserve a sincronização da numeração e a rolagem horizontal de linhas longas. Erros devem ficar associados ao campo sem apagar a entrada.
 
 ### Análise
 

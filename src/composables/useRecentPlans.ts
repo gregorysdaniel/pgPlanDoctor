@@ -39,22 +39,23 @@ function isRecentPlan(value: unknown): value is RecentPlan {
   )
 }
 
+function readRecentPlans(): void {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]')
+    recentPlans.value = Array.isArray(parsed) ? parsed.filter(isRecentPlan).slice(0, MAXIMUM_RECENT_PLANS) : []
+  } catch {
+    // Preserva o histórico da sessão se o armazenamento estiver indisponível.
+  }
+}
+
 function initializeRecentPlans(): void {
   if (initialized || typeof window === 'undefined') return
 
-  try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
-    if (!storedValue) return
-
-    const parsed: unknown = JSON.parse(storedValue)
-    if (!Array.isArray(parsed)) return
-
-    recentPlans.value = parsed.filter(isRecentPlan).slice(0, MAXIMUM_RECENT_PLANS)
-  } catch {
-    recentPlans.value = []
-  } finally {
-    initialized = true
-  }
+  initialized = true
+  readRecentPlans()
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY || event.key === null) readRecentPlans()
+  })
 }
 
 function createIdentifier(): string {
@@ -121,11 +122,23 @@ function addRecentPlan(source: string, plan: PlanNode): void {
   persistRecentPlans()
 }
 
+function clearRecentPlans(): boolean {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    return false
+  }
+
+  recentPlans.value = []
+  return true
+}
+
 export function useRecentPlans() {
   initializeRecentPlans()
 
   return {
     recentPlans: readonly(recentPlans),
     addRecentPlan,
+    clearRecentPlans,
   }
 }
