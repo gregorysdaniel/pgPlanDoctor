@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhCode, PhPlus, PhSidebarSimple } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhCode, PhSidebarSimple, PhX } from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { ElButton, ElDialog, ElLink, ElPopover } from 'element-plus'
-import { useRouter } from 'vue-router'
+import { ElDialog, ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
 import type { ExplainPlan, PlanNode } from '../domain/plan'
@@ -14,7 +13,6 @@ const props = defineProps<{
   originalSql: string | null
 }>()
 
-const router = useRouter()
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
 
@@ -23,8 +21,8 @@ const originalSourceVisible = ref(false)
 const tree = ref<InstanceType<typeof PlanTree> | null>(null)
 const toolsOpen = ref(true)
 const tools = ref<HTMLElement | null>(null)
-const showTools = ref<HTMLButtonElement | null>(null)
-const hideTools = ref<HTMLButtonElement | null>(null)
+const openToolsButton = ref<HTMLButtonElement | null>(null)
+const closeToolsButton = ref<HTMLButtonElement | null>(null)
 const back = ref<HTMLButtonElement | null>(null)
 
 const root = computed(() => props.plan.root)
@@ -75,7 +73,7 @@ function selectNode(node: PlanNode): void {
 
 watch(selectedTipId, () => {
   if (tools.value) tools.value.scrollTop = 0
-})
+}, { flush: 'post' })
 
 async function selectTip(tip: HeuristicTip): Promise<void> {
   selectedNode.value = tip.node
@@ -92,10 +90,10 @@ async function returnToList(): Promise<void> {
   tools.value?.querySelectorAll<HTMLButtonElement>('.analysis-tip-list button')[index]?.focus()
 }
 
-async function toggleTools(): Promise<void> {
-  toolsOpen.value = !toolsOpen.value
+async function setToolsOpen(open: boolean): Promise<void> {
+  toolsOpen.value = open
   await nextTick()
-  const target = toolsOpen.value ? hideTools.value : showTools.value
+  const target = open ? closeToolsButton.value : openToolsButton.value
   target?.focus({ preventScroll: true })
 }
 </script>
@@ -103,67 +101,23 @@ async function toggleTools(): Promise<void> {
 <template>
   <main class="analysis-screen">
     <div class="analysis-workspace" :class="{ 'analysis-workspace--tools-collapsed': !toolsOpen }">
-      <section class="graph-pane" aria-labelledby="graph-title">
-        <PlanTree
-          ref="tree"
-          :plan="root"
-          :selected-id="selectedNode.id"
-          :attention-counts="attentionCounts"
-          :execution-time-ms="plan.executionTimeMs"
-          :planning-time-ms="plan.planningTimeMs"
-          @select="selectNode"
-        >
-          <template #heading>
-            <button
-              v-if="!toolsOpen"
-              ref="showTools"
-              class="analysis-tools-toggle"
-              type="button"
-              :aria-label="t('analysis.showTools')"
-              :title="t('analysis.showTools')"
-              @click="toggleTools"
-            >
-              <PhSidebarSimple :size="18" aria-hidden="true" />
-              {{ formatInteger(tips.length) }}
-            </button>
-            <h1 id="graph-title">{{ t('analysis.flowTitle') }}</h1>
-          </template>
-          <template #actions>
-            <div class="graph-pane__actions">
-              <ElButton
-                :aria-label="t('actions.viewOriginalJson')"
-                :title="t('actions.viewOriginalJson')"
-                @click="openOriginalSource('json')"
-              >
-                <PhBracketsCurly :size="16" weight="bold" aria-hidden="true" />
-                <span>{{ t('actions.viewJson') }}</span>
-              </ElButton>
-              <ElButton
-                v-if="originalSql"
-                class="graph-pane__view-sql"
-                :aria-label="t('actions.viewOriginalSql')"
-                :title="t('actions.viewOriginalSql')"
-                @click="openOriginalSource('sql')"
-              >
-                <PhCode :size="16" weight="bold" aria-hidden="true" />
-                <span>{{ t('actions.viewSql') }}</span>
-              </ElButton>
-              <ElButton
-                class="graph-pane__new-plan"
-                :aria-label="t('actions.analyzeAnotherPlan')"
-                :title="t('actions.analyzeAnotherPlan')"
-                @click="router.push({ name: 'input' })"
-              >
-                <PhPlus :size="16" weight="bold" aria-hidden="true" />
-                <span>{{ t('actions.newPlan') }}</span>
-              </ElButton>
-            </div>
-          </template>
-        </PlanTree>
-      </section>
+      <button
+        v-if="!toolsOpen"
+        ref="openToolsButton"
+        class="analysis-tools-toggle"
+        type="button"
+        :aria-expanded="toolsOpen"
+        aria-controls="analysis-tools-panel"
+        :aria-label="t('analysis.showTools')"
+        :title="t('analysis.showTools')"
+        @click="setToolsOpen(true)"
+      >
+        <PhSidebarSimple :size="18" aria-hidden="true" />
+      </button>
 
       <aside
-        v-if="toolsOpen"
+        v-show="toolsOpen"
+        id="analysis-tools-panel"
         ref="tools"
         class="analysis-tools"
         :aria-label="selectedTip ? t('analysis.tipDetailTitle') : t('analysis.toolsTitle')"
@@ -184,14 +138,14 @@ async function toggleTools(): Promise<void> {
             <span class="analysis-tips__count">{{ formatInteger(tips.length) }}</span>
           </div>
           <button
-            ref="hideTools"
+            ref="closeToolsButton"
             class="analysis-tools__close"
             type="button"
             :aria-label="t('analysis.hideTools')"
             :title="t('analysis.hideTools')"
-            @click="toggleTools"
+            @click="setToolsOpen(false)"
           >
-            <PhSidebarSimple :size="18" aria-hidden="true" />
+            <PhX :size="16" weight="bold" aria-hidden="true" />
           </button>
         </header>
 
@@ -328,6 +282,39 @@ async function toggleTools(): Promise<void> {
           </div>
         </section>
       </aside>
+
+      <section class="graph-pane" aria-labelledby="graph-title">
+        <h1 id="graph-title" class="graph-pane__title">{{ t('analysis.flowTitle') }}</h1>
+        <PlanTree
+          ref="tree"
+          :plan="root"
+          :selected-id="selectedNode.id"
+          :attention-counts="attentionCounts"
+          :execution-time-ms="plan.executionTimeMs"
+          :planning-time-ms="plan.planningTimeMs"
+          @select="selectNode"
+        >
+          <template #actions>
+            <button
+              type="button"
+              :aria-label="t('actions.viewOriginalJson')"
+              :title="t('actions.viewJson')"
+              @click="openOriginalSource('json')"
+            >
+              <PhBracketsCurly :size="18" aria-hidden="true" />
+            </button>
+            <button
+              v-if="originalSql"
+              type="button"
+              :aria-label="t('actions.viewOriginalSql')"
+              :title="t('actions.viewSql')"
+              @click="openOriginalSource('sql')"
+            >
+              <PhCode :size="18" aria-hidden="true" />
+            </button>
+          </template>
+        </PlanTree>
+      </section>
     </div>
   </main>
 

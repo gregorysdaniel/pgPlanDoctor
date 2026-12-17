@@ -113,6 +113,7 @@ Na página Sobre, preserve a descrição do processamento local, as condições 
 - Use Node.js 22.12 ou superior. O workflow de publicação usa Node.js 24.
 - Execute `npm run build` e `git diff --check` após as alterações.
 - Ao alterar o domínio, confira os exemplos e os casos afetados, incluindo zeros, campos ausentes e múltiplos achados.
+- O suporte e a validação da interface são exclusivos de navegadores em desktop. Celulares e tablets ficam fora dos requisitos de qualquer tarefa.
 - Para alterações visuais, confira a interface no desktop e verifique foco, abas, expansão e zoom quando afetados.
 - O projeto não possui um script de testes automatizados. Não declare testes que não foram executados.
 - Preserve o build estático, o roteamento por hash e o suporte ao caminho base do GitHub Pages.

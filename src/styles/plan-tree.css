@@ -22,23 +22,37 @@
 }
 
 .plan-tree-toolbar {
-  display: flex;
-  align-items: center;
-  padding-inline-start: 4px;
-  border-inline-start: 1px solid var(--border);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--panel-gap);
+  inset-inline-end: var(--panel-gap);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-height: calc(100% - var(--panel-gap) * 2);
+  padding: 4px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
 }
 
-.plan-tree-toolbar__zoom {
-  min-width: 44px;
-  color: var(--ink);
-  font: var(--text-label) var(--font-code);
-  text-align: center;
+.plan-tree-toolbar__group {
+  display: grid;
+  justify-items: center;
+}
+
+.plan-tree-toolbar__group + .plan-tree-toolbar__group {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
 }
 
 .plan-tree-toolbar button {
   display: inline-flex;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -53,6 +67,10 @@
 .plan-tree-toolbar button:focus-visible {
   color: var(--primary);
   background: var(--primary-soft);
+}
+
+.plan-tree-toolbar button:focus-visible {
+  outline-offset: -3px;
 }
 
 .plan-link {

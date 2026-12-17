@@ -2,6 +2,8 @@
 
 Visualizador de planos de execução do PostgreSQL. A aplicação lê a saída JSON de `EXPLAIN ANALYZE`, exibe o fluxo de linhas entre operadores e destaca diferenças entre estimativas e medições. O processamento ocorre no navegador, sem conexão com o banco ou envio do plano a um servidor.
 
+O suporte e a validação da interface são exclusivos de navegadores em desktop.
+
 **[Analisar um plano](https://gregorysdaniel.github.io/pgPlanDoctor/)** · [Guias](https://gregorysdaniel.github.io/pgPlanDoctor/#/aprender) · [Glossário](https://gregorysdaniel.github.io/pgPlanDoctor/#/aprender/glossario) · [Regras de análise](https://gregorysdaniel.github.io/pgPlanDoctor/#/sobre)
 
 ## Gerar e carregar um plano
@@ -31,7 +33,7 @@ Use a roda do mouse ou os botões de zoom para mudar a escala, arraste o fundo p
 
 ## Histórico e privacidade
 
-O navegador mantém até dez planos recentes no `localStorage`. Analisar novamente o mesmo JSON atualiza sua posição. O histórico pode conter nomes de tabelas, filtros e valores presentes nas expressões. Use **Limpar histórico**, em **Planos recentes**, para remover os planos salvos. **Limpar** no editor apaga apenas a entrada atual.
+O navegador mantém até dez planos recentes no `localStorage`. Analisar novamente o mesmo JSON atualiza sua posição. O histórico pode conter nomes de tabelas, filtros e valores presentes nas expressões. Use **Limpar histórico**, abaixo da lista de planos recentes, para remover os planos salvos. **Limpar**, ao lado de **Analisar plano**, apaga o JSON e o SQL da entrada atual.
 
 ## Heurísticas e benchmark
 

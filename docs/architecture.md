@@ -8,7 +8,7 @@ EXPLAIN JSON → parser → PlanNode → heurísticas
                  D3 calcula a posição dos nós
 ```
 
-O Vue Router controla qual página está visível, o histórico de navegação, a posição da rolagem e o título da aba. `App.vue` reúne o cabeçalho compartilhado e a área da rota atual. Os botões de consulta do JSON e retorno à entrada ficam na barra da visualização do plano.
+O Vue Router controla qual página está visível, o histórico de navegação, a posição da rolagem e o título da aba. `App.vue` reúne o cabeçalho compartilhado e a área da rota atual. Na análise, a barra flutuante no canto superior direito reúne os controles da árvore, o botão para ver o JSON e, quando disponível, o botão para ver o SQL.
 
 ```text
 App.vue
@@ -80,7 +80,7 @@ O nó expandido usa até 420 px de largura, conforme o espaço disponível, e te
 
 O SVG mantém uma transformação de viewport independente do layout. A roda do mouse e os botões de aumentar e diminuir controlam o zoom, e o arraste do fundo move a árvore. O ajuste à tela, pelo botão ou por duplo clique no fundo, reenquadra a árvore como na abertura, com uma escala mínima legível. O zoom altera somente a transformação geométrica: o conteúdo dos nós não é trocado nem ocultado de acordo com a escala. A mudança de largura da janela também reenquadra a árvore. A expansão de um nó preserva sua posição.
 
-Quando um nó é selecionado, `PlanTree.vue` o envia para `PlanAnalysis.vue`. O Vue atualiza o destaque e reúne os pontos de atenção correspondentes, quando houver, sem recalcular o parser. O ícone laranja identifica operadores com achados. O nó expandido também mostra a quantidade de achados. À esquerda, o painel alterna entre a lista geral e o detalhe; quando um nó possui vários achados, seus títulos e métricas permanecem disponíveis acima do detalhe para alternar entre eles sem mover a câmera. Interagir novamente com o mesmo nó preserva o achado selecionado. Selecionar outro nó com achados reabre o painel caso esteja recolhido. Cada resumo usa uma métrica calculada pela própria regra, sem criar pontuações artificiais. O detalhe mostra as medições que a regra avaliou. Quando o operador não foi executado, interpretação, próximo passo e validação dão lugar a um aviso, porque Actual Rows não permite avaliar a estimativa. O painel pode ser recolhido sem alterar a câmera da árvore, e o plano original pode ser consultado em um diálogo sem perder a análise.
+Quando um nó é selecionado, `PlanTree.vue` o envia para `PlanAnalysis.vue`. O Vue atualiza o destaque e reúne os pontos de atenção correspondentes, quando houver, sem recalcular o parser. O ícone laranja identifica operadores com achados. O nó expandido também mostra a quantidade de achados. À esquerda, o painel alterna entre a lista geral e o detalhe; quando um nó possui vários achados, seus títulos e métricas permanecem disponíveis acima do detalhe para alternar entre eles sem mover a câmera. Interagir novamente com o mesmo nó preserva o achado selecionado. Selecionar outro nó com achados reabre o painel caso esteja recolhido. Cada resumo usa uma métrica calculada pela própria regra, sem criar pontuações artificiais. O detalhe mostra as medições que a regra avaliou. Quando o operador não foi executado, interpretação, próximo passo e validação dão lugar a um aviso, porque Actual Rows não permite avaliar a estimativa. O X no cabeçalho recolhe o painel, e o botão no canto superior esquerdo da análise o reabre. As duas ações preservam a câmera da árvore. O plano original pode ser consultado em um diálogo sem perder a análise.
 
 ## Heurísticas
 
