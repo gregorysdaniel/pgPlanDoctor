@@ -9,20 +9,25 @@ import { parseExplainJson, PlanParseError } from '../domain/planParser'
 import { useI18n } from '../i18n'
 
 const router = useRouter()
-const { explainInput, loadedPlan, parseError } = usePlanSession()
+const { explainInput, sqlInput, loadedAnalysis, parseError } = usePlanSession()
 const { addRecentPlan } = useRecentPlans()
 const { t } = useI18n()
 
 watch(explainInput, () => { parseError.value = null }, { flush: 'sync' })
 
 async function analyzePlan(): Promise<void> {
-  if (!explainInput.value.trim()) return
+  const originalJson = explainInput.value
+  if (!originalJson.trim()) return
 
   try {
-    const plan = parseExplainJson(explainInput.value)
-    loadedPlan.value = plan
+    const plan = parseExplainJson(originalJson)
+    loadedAnalysis.value = {
+      plan,
+      originalJson,
+      originalSql: sqlInput.value.trim() ? sqlInput.value : null,
+    }
     parseError.value = null
-    addRecentPlan(explainInput.value, plan.root)
+    addRecentPlan(originalJson, plan.root)
     await router.push({ name: 'analysis' })
   } catch (error) {
     parseError.value =
@@ -33,9 +38,15 @@ async function analyzePlan(): Promise<void> {
 }
 
 async function openRecentPlan(recentPlan: RecentPlan): Promise<void> {
+  const originalJson = recentPlan.source
+  const current = loadedAnalysis.value
+  const originalSql = current?.originalJson.trim() === originalJson ? current.originalSql : null
+
   try {
-    explainInput.value = recentPlan.source
-    loadedPlan.value = parseExplainJson(recentPlan.source)
+    explainInput.value = originalJson
+    sqlInput.value = originalSql ?? ''
+    const plan = parseExplainJson(originalJson)
+    loadedAnalysis.value = { plan, originalJson, originalSql }
     parseError.value = null
     await router.push({ name: 'analysis' })
   } catch (error) {
@@ -50,6 +61,7 @@ async function openRecentPlan(recentPlan: RecentPlan): Promise<void> {
 <template>
   <PlanInput
     v-model="explainInput"
+    v-model:sql="sqlInput"
     :error="parseError"
     @analyze="analyzePlan"
     @open-recent-plan="openRecentPlan"

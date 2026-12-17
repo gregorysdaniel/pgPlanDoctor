@@ -2,9 +2,14 @@
 import PlanAnalysis from '../components/PlanAnalysis.vue'
 import { usePlanSession } from '../composables/usePlanSession'
 
-const { loadedPlan, explainInput } = usePlanSession()
+const { loadedAnalysis } = usePlanSession()
 </script>
 
 <template>
-  <PlanAnalysis v-if="loadedPlan" :plan="loadedPlan" :original-json="explainInput" />
+  <PlanAnalysis
+    v-if="loadedAnalysis"
+    :plan="loadedAnalysis.plan"
+    :original-json="loadedAnalysis.originalJson"
+    :original-sql="loadedAnalysis.originalSql"
+  />
 </template>

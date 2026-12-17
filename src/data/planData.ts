@@ -7,6 +7,7 @@ export interface PlanExample {
   id: string
   title: string
   source: string
+  sql: string
 }
 
 export function getPlanExamples(): PlanExample[] {
@@ -15,16 +16,27 @@ export function getPlanExamples(): PlanExample[] {
       id: 'selective-filter-sort-limit',
       title: translate('example.selective.title'),
       source: JSON.stringify(explainAnalyzeExample, null, 2),
+      sql: `SELECT *
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 10;`,
     },
     {
       id: 'row-estimate-divergence',
       title: translate('example.estimate.title'),
       source: JSON.stringify(rowEstimateExample, null, 2),
+      sql: `SELECT *
+FROM order_items
+WHERE status = 'pending'::text;`,
     },
     {
       id: 'repeated-inner-work',
       title: translate('example.repeated.title'),
       source: JSON.stringify(repeatedWorkExample, null, 2),
+      sql: `SELECT *
+FROM customers
+JOIN orders ON orders.customer_id = customers.id;`,
     },
   ]
 }

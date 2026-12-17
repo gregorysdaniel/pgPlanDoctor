@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhPlus, PhSidebarSimple } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhBracketsCurly, PhCaretRight, PhCode, PhPlus, PhSidebarSimple } from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElButton, ElDialog, ElLink, ElPopover } from 'element-plus'
 import { useRouter } from 'vue-router'
@@ -11,13 +11,15 @@ import { useI18n } from '../i18n'
 const props = defineProps<{
   plan: ExplainPlan
   originalJson: string
+  originalSql: string | null
 }>()
 
 const router = useRouter()
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
 
-const originalPlanVisible = ref(false)
+const originalSource = ref<'json' | 'sql'>('json')
+const originalSourceVisible = ref(false)
 const tree = ref<InstanceType<typeof PlanTree> | null>(null)
 const toolsOpen = ref(true)
 const tools = ref<HTMLElement | null>(null)
@@ -55,6 +57,11 @@ function formatInteger(value: number): string {
 
 function tipNodeLabel(tip: HeuristicTip): string {
   return tip.node.relation ? `${tip.node.type} · ${tip.node.relation}` : tip.node.type
+}
+
+function openOriginalSource(source: 'json' | 'sql'): void {
+  originalSource.value = source
+  originalSourceVisible.value = true
 }
 
 function selectNode(node: PlanNode): void {
@@ -126,10 +133,20 @@ async function toggleTools(): Promise<void> {
               <ElButton
                 :aria-label="t('actions.viewOriginalJson')"
                 :title="t('actions.viewOriginalJson')"
-                @click="originalPlanVisible = true"
+                @click="openOriginalSource('json')"
               >
                 <PhBracketsCurly :size="16" weight="bold" aria-hidden="true" />
                 <span>{{ t('actions.viewJson') }}</span>
+              </ElButton>
+              <ElButton
+                v-if="originalSql"
+                class="graph-pane__view-sql"
+                :aria-label="t('actions.viewOriginalSql')"
+                :title="t('actions.viewOriginalSql')"
+                @click="openOriginalSource('sql')"
+              >
+                <PhCode :size="16" weight="bold" aria-hidden="true" />
+                <span>{{ t('actions.viewSql') }}</span>
               </ElButton>
               <ElButton
                 class="graph-pane__new-plan"
@@ -315,12 +332,12 @@ async function toggleTools(): Promise<void> {
   </main>
 
   <ElDialog
-    v-model="originalPlanVisible"
-    class="original-plan-dialog"
-    :title="t('dialog.originalPlan')"
+    v-model="originalSourceVisible"
+    class="original-source-dialog"
+    :title="t(originalSource === 'json' ? 'dialog.originalPlan' : 'dialog.originalSql')"
     :teleported="false"
     width="min(860px, calc(100% - 32px))"
   >
-    <pre>{{ originalJson }}</pre>
+    <pre :key="originalSource" tabindex="0"><code>{{ originalSource === 'json' ? originalJson : originalSql }}</code></pre>
   </ElDialog>
 </template>

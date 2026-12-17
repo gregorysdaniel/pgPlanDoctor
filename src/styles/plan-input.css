@@ -13,7 +13,8 @@
 .plan-editor__header,
 .plan-editor__tools,
 .plan-editor__actions,
-.plan-editor button:not(.el-button) {
+.plan-editor__header button,
+.plan-editor__actions button:not(.el-button) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -42,7 +43,8 @@
 }
 
 .copy-sql,
-.plan-editor button:not(.el-button) {
+.plan-editor__header button,
+.plan-editor__actions button:not(.el-button) {
   min-height: 34px;
   justify-content: center;
   padding: 0 9px;
@@ -141,6 +143,11 @@
   background: var(--surface);
 }
 
+.plan-editor > :last-child {
+  border-end-start-radius: calc(var(--panel-radius) - 1px);
+  border-end-end-radius: calc(var(--panel-radius) - 1px);
+}
+
 .plan-editor__header {
   padding: 4px var(--panel-padding);
   white-space: nowrap;
@@ -152,7 +159,8 @@
 }
 
 .copy-sql:hover,
-.plan-editor button:not(.el-button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+.plan-editor__header button:is(:hover, :focus-visible, [aria-expanded="true"]),
+.plan-editor__actions button:not(.el-button):is(:hover, :focus-visible) {
   color: var(--primary);
   background: var(--primary-soft);
 }
@@ -161,26 +169,27 @@
   --gutter: 48px;
   --line-height: 24px;
   --editor-padding: 16px;
-  --editor-min-height: 260px;
-  --editor-max-height: clamp(var(--editor-min-height), calc(100dvh - 280px), 560px);
-  --editor-empty-height: 240px;
+  --editor-min-height: 200px;
+  --editor-max-height: clamp(144px, calc(100dvh - 360px), 360px);
   position: relative;
   display: grid;
   overflow: hidden;
-  height: clamp(
-    var(--editor-min-height),
-    calc(var(--line-height) * var(--editor-lines) + var(--editor-padding) * 2 + var(--line-height)),
+  height: min(
+    max(
+      var(--editor-min-height),
+      calc(var(--line-height) * var(--editor-lines) + var(--editor-padding) * 2 + var(--line-height))
+    ),
     var(--editor-max-height)
   );
   grid-template-columns: var(--gutter) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  border-block: 1px solid var(--border);
+  border-top: 1px solid var(--border);
   background: var(--code-surface);
 }
 
 .code-editor--empty {
   --gutter: 0px;
-  height: var(--editor-empty-height);
+  height: min(var(--editor-min-height), var(--editor-max-height));
 }
 
 .code-editor:focus-within,
@@ -272,9 +281,71 @@
   outline: 0;
 }
 
+.plan-editor__sql {
+  margin-top: var(--panel-gap);
+}
+
+.plan-editor__sql-heading {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--panel-gap) / 4);
+  padding: calc(var(--panel-gap) / 2) var(--panel-padding);
+}
+
+.plan-editor__sql label {
+  display: block;
+  font-size: var(--text-component-title);
+  font-weight: var(--weight-title);
+}
+
+.plan-editor__sql-help {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: help;
+}
+
+.plan-editor__sql-help:is(:hover, :focus-visible) {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.plan-editor__sql textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--panel-gap) / 2) var(--panel-padding);
+  border: 0;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--code-surface);
+  font: var(--text-body)/1.5 var(--font-code);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+.plan-editor__sql textarea::placeholder {
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+}
+
+.plan-editor__sql textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 .plan-editor__actions {
   justify-content: flex-end;
-  padding: 6px var(--panel-padding);
+  margin-top: calc(var(--panel-gap) / 2);
 }
 
 .plan-editor__actions .plan-analyze {
