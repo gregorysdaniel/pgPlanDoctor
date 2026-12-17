@@ -174,16 +174,11 @@
     gap: 4px;
   }
 
-  .code-editor:not(.code-editor--empty) {
-    --gutter: 40px;
-  }
-
   .code-editor {
     --editor-min-height: 124px;
     --editor-max-height: clamp(var(--editor-min-height), 32dvh, 280px);
   }
 
-  .code-editor__mirror pre,
   .code-editor__textarea,
   .plan-editor__sql textarea {
     font-size: 16px;
@@ -335,16 +330,6 @@
   .validation-table td strong {
     display: block;
     font-size: var(--text-label);
-    color: var(--ink);
-  }
-}
-
-@media (forced-colors: active) {
-  .code-editor__mirror {
-    display: none;
-  }
-
-  .code-editor__mirror + textarea {
     color: var(--ink);
   }
 }

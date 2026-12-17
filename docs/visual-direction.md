@@ -30,7 +30,7 @@ A marca usa Poppins. A interface usa a fonte do sistema. JetBrains Mono distingu
 
 ## O que aparece em cada momento
 
-**Entrada.** A apresentação, o comando SQL e as instruções para obter o JSON ficam ao lado do editor. O aviso de execução fica com os textos de apresentação, ao lado do editor. Importar um arquivo e carregar um exemplo são ações do campo. O editor vazio tem altura compacta. Com conteúdo, cresce conforme a quantidade de linhas até o limite da área de edição. A numeração e o destaque de sintaxe representam a entrada real. Quando há histórico, cada linha permite reconhecer e reabrir um plano.
+**Entrada.** A apresentação, o comando SQL e as instruções para obter o JSON ficam ao lado do editor. O aviso de execução fica com os textos de apresentação, ao lado do editor. Importar um arquivo e carregar um exemplo são ações do campo. O editor vazio tem altura compacta. Com conteúdo, cresce conforme a quantidade de linhas até o limite da área de edição. Quando há histórico, cada linha permite reconhecer e reabrir um plano.
 
 **Análise.** A árvore conserva o fluxo da esquerda para a direita e os pontos de atenção ficam à esquerda. As métricas de um operador aparecem junto dele. Um ícone laranja identifica o operador com achados. O painel usa tons neutros para códigos e medições. O detalhe de um achado separa evidência, interpretação, próximo passo e validação. O espaço de navegação da árvore permanece livre de decoração.
 
