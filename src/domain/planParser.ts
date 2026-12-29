@@ -75,6 +75,7 @@ function parseNode(
   const mergeCondition = optionalString(rawNode, 'Merge Cond', path)
   const joinFilter = optionalString(rawNode, 'Join Filter', path)
   const joinType = optionalString(rawNode, 'Join Type', path)
+  const strategy = optionalString(rawNode, 'Strategy', path)
   const sortKeys = optionalStringArray(rawNode, 'Sort Key', path)
   const output = optionalStringArray(rawNode, 'Output', path)
   const rawChildren = optionalObjectArray(rawNode, 'Plans', path)
@@ -103,6 +104,7 @@ function parseNode(
   if (mergeCondition !== undefined) node.mergeCondition = mergeCondition
   if (joinFilter !== undefined) node.joinFilter = joinFilter
   if (joinType !== undefined) node.joinType = joinType
+  if (strategy !== undefined) node.strategy = strategy
   if (sortKeys !== undefined) node.sortKeys = sortKeys
   if (output !== undefined) node.output = output
 

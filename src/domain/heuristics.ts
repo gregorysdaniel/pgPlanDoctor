@@ -64,6 +64,35 @@ function calculateQError(estimatedRows: number, actualRows: number): number {
   )
 }
 
+// O plano não registra o número do LIMIT. Quando a entrada estimada é maior que a estimativa
+// do Limit, essa estimativa é o próprio número, e atingi-la indica que a leitura parou ali.
+function isFilledLimit(node: PlanNode): boolean {
+  const input = node.children?.[0]
+  return (
+    node.type === 'Limit' &&
+    input !== undefined &&
+    input.metrics.estimatedRows > node.metrics.estimatedRows &&
+    node.metrics.actualRows >= node.metrics.estimatedRows
+  )
+}
+
+// Indica se um Limit acima pode ter encerrado o filho antes do fim.
+function canBeInterrupted(child: PlanNode, parent: PlanNode, parentInterrupted: boolean): boolean {
+  if (isFilledLimit(parent)) return true
+  if (!parentInterrupted) return false
+  // Estes operadores consomem toda a entrada antes de entregar a primeira linha.
+  if (parent.type === 'Sort' || parent.strategy === 'Hashed' || parent.strategy === 'Plain') return false
+  // Hash e bitmaps são construídos por inteiro.
+  if (['Hash', 'Bitmap Index Scan', 'BitmapAnd', 'BitmapOr'].includes(child.type)) return false
+  // No ramo interno repetido, só a última execução pode parar antes; a média continua comparável.
+  return parent.type !== 'Nested Loop' || child.metrics.loops <= parent.metrics.loops
+}
+
+function hasComparableEstimate(node: PlanNode, interrupted: boolean): boolean {
+  if (node.type === 'Limit' || node.metrics.loops === 0) return false
+  return !interrupted || node.metrics.actualRows > node.metrics.estimatedRows
+}
+
 function getFilterFunction(node: PlanNode): string | null {
   return node.filter?.match(functionInFilterPattern)?.[1]?.toLowerCase() ?? null
 }
@@ -93,7 +122,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
   const count = integerFormatter.format
   const ms = (time: number) => `${timeFormatter.format(time)} ms`
 
-  function visit(node: PlanNode): void {
+  function visit(node: PlanNode, interrupted: boolean): void {
     const discardedRows = (node.metrics.rowsRemovedByFilter ?? 0) * node.metrics.loops
     const returnedRows = accumulatedRows(node)
     const scannedRows = discardedRows + returnedRows
@@ -115,7 +144,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
     }
 
     // R01: divergência de estimativa.
-    if (qError >= MINIMUM_Q_ERROR) {
+    if (qError >= MINIMUM_Q_ERROR && hasComparableEstimate(node, interrupted)) {
       const factor = `${decimalFormatter.format(qError)}×`
       tips.push({
         rule: 'R01',
@@ -332,9 +361,9 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
       }
     }
 
-    node.children?.forEach(visit)
+    node.children?.forEach((child) => visit(child, canBeInterrupted(child, node, interrupted)))
   }
 
-  visit(plan)
+  visit(plan, false)
   return tips
 }

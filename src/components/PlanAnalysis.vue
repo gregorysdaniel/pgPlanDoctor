@@ -37,7 +37,7 @@ const attentionCounts = computed(() => {
   for (const tip of tips.value) counts.set(tip.node.id, (counts.get(tip.node.id) ?? 0) + 1)
   return counts
 })
-// Os nós com maior tempo acumulado abrem a lista; os não executados ficam no fim.
+// Os nós com maior tempo acumulado abrem a lista.
 const tipGroups = computed(() => {
   const groups = new Map<string, { node: PlanNode; tips: HeuristicTip[] }>()
   for (const tip of tips.value) {
@@ -71,7 +71,6 @@ function formatInteger(value: number): string {
 }
 
 function formatTimeShare(node: PlanNode): string {
-  if (node.metrics.loops === 0) return t('analysis.notRun')
   return `${decimalFormatter.value.format(timeShare(node, root.value) * 100)}%`
 }
 
@@ -202,7 +201,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
               >
                 <span class="analysis-node-row">
                   <span>#{{ nodeNumbers.get(group.node.id) }} <strong>{{ nodeLabel(group.node) }}</strong></span>
-                  <span :title="group.node.metrics.loops ? t('tree.relativeTime') : undefined">{{ formatTimeShare(group.node) }}</span>
+                  <span :title="t('tree.relativeTime')">{{ formatTimeShare(group.node) }}</span>
                 </span>
                 <!-- O clique na dica já a abre expandida; o nó e o teclado abrem todas recolhidas. -->
                 <span
@@ -225,7 +224,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
             <h2 id="analysis-node-title" aria-live="polite" aria-atomic="true">
               #{{ nodeNumbers.get(detail.node.id) }} <strong>{{ nodeLabel(detail.node) }}</strong>
             </h2>
-            <span :title="detail.node.metrics.loops ? t('tree.relativeTime') : undefined">{{ formatTimeShare(detail.node) }}</span>
+            <span :title="t('tree.relativeTime')">{{ formatTimeShare(detail.node) }}</span>
           </header>
 
           <article v-for="tip in detail.tips" :key="tip.id" class="analysis-tip">
@@ -264,8 +263,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
                 </div>
               </dl>
 
-              <p v-if="tip.node.metrics.loops === 0" class="analysis-tip__not-run">{{ t('analysis.zeroLoops') }}</p>
-              <dl v-else class="analysis-tip-structure">
+              <dl class="analysis-tip-structure">
                 <div>
                   <dt>{{ t('analysis.howToRead') }}</dt>
                   <dd>{{ tip.interpretation }}</dd>

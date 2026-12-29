@@ -37,6 +37,7 @@ export interface PlanNode {
   mergeCondition?: string
   joinFilter?: string
   joinType?: string
+  strategy?: string
   sortKeys?: string[]
   output?: string[]
   metrics: PlanMetrics

@@ -66,7 +66,7 @@ Preserve os identificadores R01 a R06 e a correspondência com as descrições e
 
 | Regra | Condição atual |
 |---|---|
-| R01 | q-error ≥ 10; as quantidades estimada e observada têm piso de 1 no cálculo |
+| R01 | Nó executado, exceto Limit, com q-error ≥ 10; as quantidades estimada e observada têm piso de 1 no cálculo; em nó interrompido por um Limit preenchido, somente quando o observado supera o estimado |
 | R02 | Seq Scan sem função reconhecida no filtro, ao menos 1.000 linhas descartadas e descarte ≥ 80% |
 | R03 | Index Scan com ao menos 1.000 linhas descartadas e descarte ≥ 80% |
 | R04 | Seq Scan com função reconhecida no filtro, ao menos 1.000 linhas descartadas e descarte ≥ 80% |

@@ -240,13 +240,6 @@
   padding: 0 var(--panel-padding) var(--panel-padding);
 }
 
-.analysis-tip__not-run {
-  margin: 16px 0 0;
-  color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
 .analysis-node-detail__limit {
   padding: 14px var(--panel-padding) var(--panel-padding);
   color: var(--ink-muted);
