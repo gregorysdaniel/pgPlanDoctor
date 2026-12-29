@@ -65,6 +65,8 @@ function parseNode(
 ): PlanNode {
   const type = requireString(rawNode, 'Node Type', path)
   const relation = optionalString(rawNode, 'Relation Name', path)
+  const schema = optionalString(rawNode, 'Schema', path)
+  const alias = optionalString(rawNode, 'Alias', path)
   const indexName = optionalString(rawNode, 'Index Name', path)
   const filter = optionalString(rawNode, 'Filter', path)
   const indexCondition = optionalString(rawNode, 'Index Cond', path)
@@ -91,6 +93,8 @@ function parseNode(
   }
 
   if (relation !== undefined) node.relation = relation
+  if (schema !== undefined) node.schema = schema
+  if (alias !== undefined) node.alias = alias
   if (indexName !== undefined) node.indexName = indexName
   if (filter !== undefined) node.filter = filter
   if (indexCondition !== undefined) node.indexCondition = indexCondition

@@ -85,6 +85,8 @@ Quando um nó é selecionado, `PlanTree.vue` o envia para `PlanAnalysis.vue`. O 
 
 As seis regras heurísticas ficam em `domain/heuristics.ts` e percorrem a árvore recursivamente. Cada resultado mantém uma referência ao nó que produziu o sinal, o código da regra e as medições que a regra avaliou. A regra R06 sugere um índice para junção. Quando a busca interna já usa um índice, mesmo em um operador abaixo do ramo interno, a sugestão passa a ser reduzir as repetições; a condição de acionamento é a mesma nos dois casos. O código da regra leva à linha correspondente da tabela em Sobre.
 
+`domain/sqlSuggestion.ts` monta o comando exibido após o próximo passo: `ANALYZE` na R01 e `CREATE INDEX` nas demais regras. O módulo lê as condições e a ordenação do plano e aceita comparações por igualdade, lista ou intervalo, ligadas por `AND`. As colunas de igualdade vêm primeiro no índice. Condições com `OR`, `LIKE`, `<>` ou expressões não reconhecidas deixam a dica sem comando. `Schema` e `Alias` são opcionais e servem para qualificar a tabela e distinguir os lados da junção. O plano não informa quais índices já existem.
+
 Uma regra não afirma que determinada alteração resolverá o problema. O conteúdo é dividido em evidência, interpretação, próximo passo e forma de validação. Termos técnicos possuem explicação curta e link para a documentação oficial.
 
 ## Conteúdos

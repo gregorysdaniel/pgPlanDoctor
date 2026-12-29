@@ -27,6 +27,8 @@ export interface PlanNode {
   type: string
   kind: PlanNodeKind
   relation?: string
+  schema?: string
+  alias?: string
   indexName?: string
   filter?: string
   indexCondition?: string

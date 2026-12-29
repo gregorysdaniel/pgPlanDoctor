@@ -122,6 +122,9 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(i
         <p>{{ t('about.limitsText') }}</p>
         <ul class="project-info__limits">
           <li>{{ t('about.limitHeuristics') }}</li>
+          <li>{{ t('about.limitIndexes') }}</li>
+          <li>{{ t('about.limitTypes') }}</li>
+          <li>{{ t('about.limitCommand') }}</li>
           <li>{{ t('about.limitExecution') }}</li>
           <li>{{ t('about.limitFormat') }}</li>
         </ul>

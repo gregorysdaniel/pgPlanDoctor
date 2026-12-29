@@ -1,26 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { ref } from 'vue'
 import { PhCheck, PhCopy } from '@phosphor-icons/vue'
+import { useClipboard } from '../composables/useClipboard'
 import { useI18n } from '../i18n'
 
 const { t } = useI18n()
 const sql = ref<HTMLElement | null>(null)
-const copyStatus = ref<'copied' | 'copyError' | null>(null)
-let timeout: number | undefined
+const { copyStatus, copy } = useClipboard()
 
-async function copySql(): Promise<void> {
-  if (!sql.value) return
-  try {
-    await navigator.clipboard.writeText(sql.value.textContent ?? '')
-    copyStatus.value = 'copied'
-  } catch {
-    copyStatus.value = 'copyError'
-  }
-  clearTimeout(timeout)
-  timeout = window.setTimeout(() => { copyStatus.value = null }, 3500)
+function copySql(): void {
+  if (sql.value) void copy(sql.value.textContent ?? '')
 }
-
-onBeforeUnmount(() => clearTimeout(timeout))
 </script>
 
 <template>

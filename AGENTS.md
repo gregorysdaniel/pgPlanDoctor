@@ -20,12 +20,14 @@ Consulte o `README.md` para execução e publicação e `docs/architecture.md` p
 - `src/domain/plan.ts`: modelo do plano.
 - `src/domain/planParser.ts`: validação e conversão do JSON.
 - `src/domain/heuristics.ts`: regras de investigação.
+- `src/domain/sqlSuggestion.ts`: comandos SQL sugeridos pelas regras.
 - `src/router/index.ts`: rotas, guardas, títulos e rolagem.
 - `src/views/`: coordenação das páginas.
 - `src/components/`: componentes da interface.
 - `src/composables/usePlanSession.ts`: plano e entrada da sessão.
 - `src/composables/useRecentPlans.ts`: histórico local.
 - `src/composables/useTheme.ts`: tema escolhido.
+- `src/composables/useClipboard.ts`: cópia de SQL.
 - `src/i18n/index.ts`: estado do idioma e tradução.
 - `src/i18n/messages/`: mensagens dos dois idiomas por área.
 - `src/content/`: artigos e glossário nos dois idiomas.
@@ -73,7 +75,9 @@ Preserve os identificadores R01 a R06 e a correspondência com as descrições e
 
 R02, R03 e R04 usam linhas acumuladas com loops. Cada achado conserva o operador de origem. Um operador pode produzir vários achados.
 
-Apresente evidência, interpretação, próximo passo e forma de validação separadamente. As regras indicam pontos de investigação; sugestões precisam ser confirmadas por medição no banco.
+O comando sugerido usa somente dados do plano: `ANALYZE` na R01 e `CREATE INDEX` nas demais regras. Omita o comando quando alguma condição não for reconhecida, o operador não tiver sido executado ou a tabela não estiver identificada; não apresente modelos com lacunas.
+
+Apresente evidência, interpretação, próximo passo, comando sugerido e forma de validação separadamente. As regras indicam pontos de investigação; sugestões precisam ser confirmadas por medição no banco.
 
 ## Interface
 

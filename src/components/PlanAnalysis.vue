@@ -3,6 +3,7 @@ import { PhArrowLeft, PhBracketsCurly, PhCaretDown, PhCaretRight, PhCode, PhSide
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElDialog, ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
+import SuggestedCommand from './SuggestedCommand.vue'
 import { evaluatePlan, type HeuristicTip } from '../domain/heuristics'
 import { accumulatedTime, numberNodes, timeShare, type ExplainPlan, type PlanNode } from '../domain/plan'
 import { useI18n } from '../i18n'
@@ -296,6 +297,10 @@ async function setToolsOpen(open: boolean): Promise<void> {
                       </RouterLink>
                     </ElPopover>{{ tip.suggestion.suffix }}
                   </dd>
+                </div>
+                <div v-if="tip.command">
+                  <dt>{{ t('analysis.suggestedCommand') }}</dt>
+                  <dd><SuggestedCommand :sql="tip.command" /></dd>
                 </div>
                 <div>
                   <dt>{{ t('analysis.howToConfirm') }}</dt>

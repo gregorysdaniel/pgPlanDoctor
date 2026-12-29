@@ -1,4 +1,12 @@
 import { accumulatedTime, type PlanNode } from './plan'
+import {
+  suggestAnalyze,
+  suggestCompositeIndex,
+  suggestExpressionIndex,
+  suggestFilterIndex,
+  suggestJoinIndex,
+  suggestSortIndex,
+} from './sqlSuggestion'
 import { locale, translate } from '../i18n'
 
 interface EvidenceValue {
@@ -22,6 +30,8 @@ export interface HeuristicTip {
     explanation: string
     glossaryId: string
   }
+  // Ausente quando os dados do plano não bastam para montar o SQL.
+  command?: string
   validation: string
   documentation: {
     label: string
@@ -127,6 +137,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           explanation: translate('heuristic.r01.explanation'),
           glossaryId: 'statistics',
         },
+        command: suggestAnalyze(node),
         validation: translate('heuristic.r01.validation'),
         documentation: {
           label: translate('heuristic.r01.doc'),
@@ -158,6 +169,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           explanation: translate('heuristic.r02.explanation'),
           glossaryId: 'index',
         },
+        command: suggestFilterIndex(node),
         validation: translate('heuristic.r02.validation'),
         documentation: {
           label: translate('heuristic.r02.doc'),
@@ -187,6 +199,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           explanation: translate('heuristic.r03.explanation'),
           glossaryId: 'index',
         },
+        command: suggestCompositeIndex(node),
         validation: translate('heuristic.r03.validation'),
         documentation: {
           label: translate('heuristic.r03.doc'),
@@ -217,6 +230,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
           explanation: translate('heuristic.r04.explanation'),
           glossaryId: 'index',
         },
+        command: suggestExpressionIndex(node),
         validation: translate('heuristic.r04.validation'),
         documentation: {
           label: translate('heuristic.r04.doc'),
@@ -258,6 +272,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
             explanation: translate('heuristic.r05.explanation'),
             glossaryId: 'index',
           },
+          command: suggestSortIndex(sortNode),
           validation: translate('heuristic.r05.validation'),
           documentation: {
             label: translate('heuristic.r05.doc'),
@@ -307,6 +322,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
             explanation: translate('heuristic.r06.explanation'),
             glossaryId: 'index',
           },
+          command: lookup ? undefined : suggestJoinIndex(node, innerNode),
           validation: translate('heuristic.r06.validation'),
           documentation: {
             label: translate('heuristic.r06.doc'),

@@ -8,8 +8,8 @@ As métricas de uma execução permitem identificar sinais de trabalho excessivo
 
 ## Decisão
 
-As regras em `src/domain/heuristics.ts` produzem achados determinísticos ligados ao operador de origem. A interface apresenta evidência, interpretação, próximo passo e validação no idioma ativo. Os cenários de medição ficam no [benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark).
+As regras em `src/domain/heuristics.ts` produzem achados determinísticos ligados ao operador de origem. A interface apresenta evidência, interpretação, próximo passo e validação no idioma ativo. Quando o plano traz dados suficientes, também apresenta um comando SQL pronto para testar a hipótese. Os cenários de medição ficam no [benchmark](https://github.com/gregorysdaniel/pgPlanDoctor-benchmark).
 
 ## Consequências
 
-Um operador pode gerar vários achados. Os identificadores R01 a R06 ligam as regras às explicações e aos cenários de validação. Uma mudança de condição exige revisar essas correspondências. A confirmação de uma melhoria depende de medições no banco.
+Um operador pode gerar vários achados. Os identificadores R01 a R06 ligam as regras às explicações e aos cenários de validação. Uma mudança de condição exige revisar essas correspondências. O comando é omitido quando uma condição não é reconhecida por completo, para não sugerir um índice incorreto. Como o plano não lista os índices da tabela, o comando pode repetir um índice existente. A confirmação de uma melhoria depende de medições no banco.
