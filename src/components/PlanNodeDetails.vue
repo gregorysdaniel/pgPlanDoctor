@@ -111,7 +111,7 @@ const buffers = computed(() => bufferFields.flatMap(([key, field]) => {
 
 async function navigateTab(event: KeyboardEvent): Promise<void> {
   const current = tabs.value.findIndex(tab => tab.id === activeTab.value)
-  let target = current
+  let target: number
   if (event.key === 'ArrowRight') target = (current + 1) % tabs.value.length
   else if (event.key === 'ArrowLeft') target = (current - 1 + tabs.value.length) % tabs.value.length
   else if (event.key === 'Home') target = 0
