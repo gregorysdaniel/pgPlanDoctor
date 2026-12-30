@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { PhArrowSquareOut, PhCaretUp, PhWarningCircle } from '@phosphor-icons/vue'
-import type { PlanNode } from '../domain/plan'
+import { bufferFields, type PlanNode } from '../domain/plan'
 import { useI18n } from '../i18n'
 
 const props = defineProps<{
@@ -95,18 +95,19 @@ const tabs = computed(() => [
 
 const activeTab = ref<DetailTab>('general')
 
-const buffers = computed(() => {
-  const values = props.node.metrics.buffers
-  if (!values) return []
-  return [
-    { label: t('tree.bufferHit'), field: 'Shared Hit Blocks', value: values.sharedHit },
-    { label: t('tree.bufferRead'), field: 'Shared Read Blocks', value: values.sharedRead },
-    { label: t('tree.bufferDirtied'), field: 'Shared Dirtied Blocks', value: values.sharedDirtied },
-    { label: t('tree.bufferWritten'), field: 'Shared Written Blocks', value: values.sharedWritten },
-    { label: t('tree.tempRead'), field: 'Temp Read Blocks', value: values.tempRead },
-    { label: t('tree.tempWritten'), field: 'Temp Written Blocks', value: values.tempWritten },
-  ]
-})
+const bufferLabels = {
+  sharedHit: 'tree.bufferHit',
+  sharedRead: 'tree.bufferRead',
+  sharedDirtied: 'tree.bufferDirtied',
+  sharedWritten: 'tree.bufferWritten',
+  tempRead: 'tree.tempRead',
+  tempWritten: 'tree.tempWritten',
+}
+
+const buffers = computed(() => bufferFields.flatMap(([key, field]) => {
+  const value = props.node.metrics.buffers?.[key]
+  return value === undefined ? [] : [{ label: t(bufferLabels[key]), field, value }]
+}))
 
 async function navigateTab(event: KeyboardEvent): Promise<void> {
   const current = tabs.value.findIndex(tab => tab.id === activeTab.value)

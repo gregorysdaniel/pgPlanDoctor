@@ -1,4 +1,4 @@
-import type { ExplainPlan, PlanBuffers, PlanNode, PlanNodeKind } from './plan'
+import { bufferFields, type ExplainPlan, type PlanBuffers, type PlanNode, type PlanNodeKind } from './plan'
 import { translate } from '../i18n'
 
 type JsonObject = Record<string, unknown>
@@ -142,21 +142,12 @@ function assignOptionalMetric(
 }
 
 function parseBuffers(object: JsonObject, path: string): PlanBuffers | undefined {
-  const values = {
-    sharedHit: optionalNumber(object, 'Shared Hit Blocks', path) ?? 0,
-    sharedRead: optionalNumber(object, 'Shared Read Blocks', path) ?? 0,
-    sharedDirtied: optionalNumber(object, 'Shared Dirtied Blocks', path) ?? 0,
-    sharedWritten: optionalNumber(object, 'Shared Written Blocks', path) ?? 0,
-    tempRead: optionalNumber(object, 'Temp Read Blocks', path) ?? 0,
-    tempWritten: optionalNumber(object, 'Temp Written Blocks', path) ?? 0,
+  const values: PlanBuffers = {}
+  for (const [key, field] of bufferFields) {
+    const value = optionalNumber(object, field, path)
+    if (value !== undefined) values[key] = value
   }
-
-  // Zero informado mantém o grupo disponível; a ausência de todos os campos omite o grupo.
-  const hasBufferMetrics = [
-    'Shared Hit Blocks', 'Shared Read Blocks', 'Shared Dirtied Blocks',
-    'Shared Written Blocks', 'Temp Read Blocks', 'Temp Written Blocks',
-  ].some(key => object[key] !== undefined)
-  return hasBufferMetrics ? values : undefined
+  return Object.keys(values).length ? values : undefined
 }
 
 function classifyNode(type: string): PlanNodeKind {

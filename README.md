@@ -60,6 +60,12 @@ npm run dev
 
 Abra o endereço indicado pelo Vite no terminal.
 
+Para executar os testes:
+
+```bash
+npm test
+```
+
 Para gerar e conferir o build de produção:
 
 ```bash

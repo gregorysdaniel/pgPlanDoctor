@@ -32,6 +32,7 @@ Consulte o `README.md` para execução e publicação e `docs/architecture.md` p
 - `src/i18n/messages/`: mensagens dos dois idiomas por área.
 - `src/content/`: artigos e glossário nos dois idiomas.
 - `src/data/`: exemplos de planos.
+- `src/**/*.test.ts`: testes, ao lado do módulo testado; `src/test/explainPlan.ts` monta os planos usados neles.
 - `src/styles.css`: ordem de carregamento dos estilos de `src/styles/`.
 
 Mantenha a validação e as heurísticas no domínio. O D3 calcula o layout de uma árvore já convertida. Use o Vue Router para navegação e os composables para o estado compartilhado.
@@ -115,11 +116,12 @@ Na página Sobre, preserve a descrição do processamento local, as condições 
 ## Validação e publicação
 
 - Use Node.js 22.12 ou superior. O workflow de publicação usa Node.js 24.
-- Execute `npm run build` e `git diff --check` após as alterações.
+- Execute `npm test`, `npm run build` e `git diff --check` após as alterações.
 - Ao alterar o domínio, confira os exemplos e os casos afetados, incluindo zeros, campos ausentes e múltiplos achados.
 - O suporte e a validação da interface são exclusivos de navegadores em desktop. Celulares e tablets ficam fora dos requisitos de qualquer tarefa.
 - Para alterações visuais, confira a interface no desktop e verifique foco, abas, expansão e zoom quando afetados.
-- O projeto não possui um script de testes automatizados. Não declare testes que não foram executados.
+- Os testes usam Vitest e cobrem o domínio, os exemplos e as mensagens; a interface não tem testes automatizados. Não declare testes que não foram executados.
+- Ao alterar uma regra, atualize os testes a partir da condição descrita neste arquivo, não do resultado do código. Não ajuste um teste só para fazê-lo passar.
 - Preserve o build estático, o roteamento por hash e o suporte ao caminho base do GitHub Pages.
 - `VITE_FEEDBACK_FORM_URL` e `VITE_BENCHMARK_GITHUB_URL` são opcionais; os links padrão funcionam com valores ausentes ou vazios.
 - Mantenha `dist/`, `node_modules/`, `.env` e arquivos `*.tsbuildinfo` fora do versionamento.

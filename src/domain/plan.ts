@@ -1,13 +1,16 @@
 export type PlanNodeKind = 'control' | 'join' | 'operation' | 'scan'
 
-export interface PlanBuffers {
-  sharedHit: number
-  sharedRead: number
-  sharedDirtied: number
-  sharedWritten: number
-  tempRead: number
-  tempWritten: number
-}
+export const bufferFields = [
+  ['sharedHit', 'Shared Hit Blocks'],
+  ['sharedRead', 'Shared Read Blocks'],
+  ['sharedDirtied', 'Shared Dirtied Blocks'],
+  ['sharedWritten', 'Shared Written Blocks'],
+  ['tempRead', 'Temp Read Blocks'],
+  ['tempWritten', 'Temp Written Blocks'],
+] as const
+
+type BufferKey = typeof bufferFields[number][0]
+export type PlanBuffers = Partial<Record<BufferKey, number>>
 
 export interface PlanMetrics {
   estimatedRows: number
