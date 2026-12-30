@@ -40,7 +40,7 @@ Mantenha a validação e as heurísticas no domínio. O D3 calcula o layout de u
 ## Convenções
 
 - Use TypeScript e componentes Vue com `<script setup lang="ts">`.
-- Siga o estilo existente: dois espaços, aspas simples no TypeScript e ausência de ponto e vírgula.
+- O Prettier define a formatação e o ESLint aponta problemas no código. Formate com `npm run format`. Corrija a causa de um aviso do lint em vez de desativar a regra; exceções ficam em `eslint.config.js`, com o motivo.
 - Adicione mensagens de interface em português e inglês no módulo de localização.
 - Preserve os slugs e identificadores entre idiomas.
 - Formate números e datas com `Intl` no idioma ativo.
@@ -115,8 +115,8 @@ Na página Sobre, preserve a descrição do processamento local, as condições 
 
 ## Validação e publicação
 
-- Use Node.js 22.12 ou superior. Os workflows usam Node.js 24.
-- Execute `npm test`, `npm run build` e `git diff --check` após as alterações.
+- Use Node.js 22.13 ou superior. Os workflows usam Node.js 24.
+- Execute `npm run format`, `npm run lint`, `npm test`, `npm run build` e `git diff --check` após as alterações.
 - Ao alterar o domínio, confira os exemplos e os casos afetados, incluindo zeros, campos ausentes e múltiplos achados.
 - O suporte e a validação da interface são exclusivos de navegadores em desktop. Celulares e tablets ficam fora dos requisitos de qualquer tarefa.
 - Para alterações visuais, confira a interface no desktop e verifique foco, abas, expansão e zoom quando afetados.

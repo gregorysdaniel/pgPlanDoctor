@@ -51,7 +51,7 @@ Para relatar dificuldades ou sugerir melhorias, utilize o [formulário de feedba
 
 ## Executar localmente
 
-Para executar uma cópia local, utilize **Node.js 22.12 ou superior**. Na pasta do projeto:
+Para executar uma cópia local, utilize **Node.js 22.13 ou superior**. Na pasta do projeto:
 
 ```bash
 npm ci
@@ -66,6 +66,13 @@ Para executar os testes:
 npm test
 ```
 
+Para verificar o código e formatar os arquivos:
+
+```bash
+npm run lint
+npm run format
+```
+
 Para gerar e conferir o build de produção:
 
 ```bash
@@ -77,4 +84,4 @@ Os links de feedback e benchmark já têm endereços padrão. Caso queira substi
 
 ## Publicação
 
-O [workflow de publicação](.github/workflows/deploy-pages.yml) publica no GitHub Pages após um push em `main` ou por acionamento manual, se os testes passarem. O [workflow de CI](.github/workflows/ci.yml) executa os testes e o build em pull requests e nas demais branches.
+O [workflow de publicação](.github/workflows/deploy-pages.yml) publica no GitHub Pages após um push em `main` ou por acionamento manual, se os testes passarem. O [workflow de CI](.github/workflows/ci.yml) executa o lint, a checagem de formatação, os testes e o build em pull requests e nas demais branches.
