@@ -34,7 +34,9 @@ const planExamples = computed(getPlanExamples)
         <p class="input-intro__privacy">{{ t('input.localDetail') }}</p>
         <div class="input-execution-warning" role="note">
           <PhWarningCircle :size="17" weight="bold" aria-hidden="true" />
-          <p><strong>{{ t('input.warningTitle') }}</strong> {{ t('input.warningText') }}</p>
+          <p>
+            <strong>{{ t('input.warningTitle') }}</strong> {{ t('input.warningText') }}
+          </p>
         </div>
       </div>
 

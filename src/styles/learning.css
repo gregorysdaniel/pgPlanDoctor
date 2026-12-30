@@ -74,7 +74,9 @@
   align-items: center;
   gap: var(--panel-gap);
   text-decoration: none;
-  transition: color 140ms ease, background-color 140ms ease;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
 }
 
 .learning-path li a:hover,

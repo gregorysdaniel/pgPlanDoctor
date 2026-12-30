@@ -172,9 +172,7 @@ describe('R05: ordenação ampla antes de LIMIT', () => {
   })
 
   it('não dispara quando o Sort não é filho direto do Limit', () => {
-    const plan = operator('Limit', { 'Actual Rows': 10 }, [
-      operator('Result', { 'Actual Rows': 10 }, [sort(1000, 10)]),
-    ])
+    const plan = operator('Limit', { 'Actual Rows': 10 }, [operator('Result', { 'Actual Rows': 10 }, [sort(1000, 10)])])
 
     expect(findings(plan)).toEqual([])
   })

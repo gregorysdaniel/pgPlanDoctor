@@ -8,7 +8,13 @@ import * as planTree from './planTree'
 import * as projectInfo from './projectInfo'
 
 const modules = Object.entries({
-  common, heuristics, learning, planAnalysis, planInput, planTree, projectInfo,
+  common,
+  heuristics,
+  learning,
+  planAnalysis,
+  planInput,
+  planTree,
+  projectInfo,
 })
 
 function parameters(message: string): string[] {

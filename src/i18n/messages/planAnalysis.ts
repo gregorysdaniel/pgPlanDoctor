@@ -23,7 +23,8 @@ export const ptBR = {
   'analysis.nextStep': 'Próximo passo',
   'analysis.suggestedCommand': 'Comando sugerido',
   'analysis.howToConfirm': 'Como validar',
-  'analysis.heuristicLimit': 'É um ponto de partida, não um diagnóstico. A causa e o efeito de qualquer alteração só se confirmam medindo no banco.',
+  'analysis.heuristicLimit':
+    'É um ponto de partida, não um diagnóstico. A causa e o efeito de qualquer alteração só se confirmam medindo no banco.',
   'analysis.learnHeuristic': 'Entenda como interpretar uma heurística',
   'analysis.toolsTitle': 'Pontos de atenção',
   'analysis.showTools': 'Abrir pontos de atenção',
@@ -62,7 +63,8 @@ export const en: typeof ptBR = {
   'analysis.nextStep': 'Next step',
   'analysis.suggestedCommand': 'Suggested command',
   'analysis.howToConfirm': 'How to validate',
-  'analysis.heuristicLimit': 'This is a starting point, not a diagnosis. The cause and the effect of any change can only be confirmed by measuring in the database.',
+  'analysis.heuristicLimit':
+    'This is a starting point, not a diagnosis. The cause and the effect of any change can only be confirmed by measuring in the database.',
   'analysis.learnHeuristic': 'Learn how to interpret a heuristic',
   'analysis.toolsTitle': 'Points to review',
   'analysis.showTools': 'Show points to review',

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { PhArrowLeft, PhBracketsCurly, PhCaretDown, PhCaretRight, PhCode, PhSidebarSimple, PhX } from '@phosphor-icons/vue'
+import {
+  PhArrowLeft,
+  PhBracketsCurly,
+  PhCaretDown,
+  PhCaretRight,
+  PhCode,
+  PhSidebarSimple,
+  PhX,
+} from '@phosphor-icons/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { ElDialog, ElLink, ElPopover } from 'element-plus'
 import PlanTree from './PlanTree.vue'
@@ -16,9 +24,7 @@ const props = defineProps<{
 
 const { locale, t } = useI18n()
 const integerFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const decimalFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
-)
+const decimalFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
 
 const originalSource = ref<'json' | 'sql'>('json')
 const originalSourceVisible = ref(false)
@@ -45,9 +51,7 @@ const tipGroups = computed(() => {
     if (group) group.tips.push(tip)
     else groups.set(tip.node.id, { node: tip.node, tips: [tip] })
   }
-  return [...groups.values()].sort(
-    (first, second) => accumulatedTime(second.node) - accumulatedTime(first.node),
-  )
+  return [...groups.values()].sort((first, second) => accumulatedTime(second.node) - accumulatedTime(first.node))
 })
 const selectedNode = ref<PlanNode | null>(root.value)
 const detailOpen = ref(false)
@@ -57,14 +61,11 @@ const detail = computed(() => {
   return tipGroups.value.find((group) => group.node.id === selectedNode.value?.id) ?? null
 })
 
-watch(
-  root,
-  (plan) => {
-    selectedNode.value = plan
-    detailOpen.value = false
-    expandedTipId.value = null
-  },
-)
+watch(root, (plan) => {
+  selectedNode.value = plan
+  detailOpen.value = false
+  expandedTipId.value = null
+})
 
 function formatInteger(value: number): string {
   return integerFormatter.value.format(value)
@@ -110,9 +111,13 @@ function toggleTip(tip: HeuristicTip): void {
   expandedTipId.value = expandedTipId.value === tip.id ? null : tip.id
 }
 
-watch([detail, expandedTipId], () => {
-  if (tools.value) tools.value.scrollTop = 0
-}, { flush: 'post' })
+watch(
+  [detail, expandedTipId],
+  () => {
+    if (tools.value) tools.value.scrollTop = 0
+  },
+  { flush: 'post' },
+)
 
 async function openFromList(node: PlanNode, tip?: HeuristicTip): Promise<void> {
   selectedNode.value = node
@@ -164,13 +169,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
         :aria-label="detail ? t('analysis.nodeDetailTitle') : t('analysis.toolsTitle')"
       >
         <header class="analysis-tools__header">
-          <button
-            v-if="detail"
-            ref="back"
-            class="analysis-tools__back"
-            type="button"
-            @click="returnToList"
-          >
+          <button v-if="detail" ref="back" class="analysis-tools__back" type="button" @click="returnToList">
             <PhArrowLeft :size="16" weight="bold" aria-hidden="true" />
             {{ t('analysis.backToTips') }}
           </button>
@@ -200,7 +199,9 @@ async function setToolsOpen(open: boolean): Promise<void> {
                 @click="openFromList(group.node)"
               >
                 <span class="analysis-node-row">
-                  <span>#{{ nodeNumbers.get(group.node.id) }} <strong>{{ nodeLabel(group.node) }}</strong></span>
+                  <span
+                    >#{{ nodeNumbers.get(group.node.id) }} <strong>{{ nodeLabel(group.node) }}</strong></span
+                  >
                   <span :title="t('tree.relativeTime')">{{ formatTimeShare(group.node) }}</span>
                 </span>
                 <!-- O clique na dica já a abre expandida; o nó e o teclado abrem todas recolhidas. -->
@@ -271,12 +272,8 @@ async function setToolsOpen(open: boolean): Promise<void> {
                 <div>
                   <dt>{{ t('analysis.nextStep') }}</dt>
                   <dd>
-                    {{ tip.suggestion.prefix }}<ElPopover
-                      placement="top"
-                      trigger="click"
-                      :teleported="false"
-                      :width="280"
-                    >
+                    {{ tip.suggestion.prefix
+                    }}<ElPopover placement="top" trigger="click" :teleported="false" :width="280">
                       <template #reference>
                         <button class="technical-term" type="button">
                           {{ tip.suggestion.technicalTerm }}
@@ -292,8 +289,8 @@ async function setToolsOpen(open: boolean): Promise<void> {
                         }"
                       >
                         {{ t('glossary.viewTerm') }}
-                      </RouterLink>
-                    </ElPopover>{{ tip.suggestion.suffix }}
+                      </RouterLink> </ElPopover
+                    >{{ tip.suggestion.suffix }}
                   </dd>
                 </div>
                 <div v-if="tip.command">
@@ -315,12 +312,7 @@ async function setToolsOpen(open: boolean): Promise<void> {
                 >
                   {{ t('analysis.rule', { id: tip.rule }) }}
                 </RouterLink>
-                <ElLink
-                  :href="tip.documentation.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  type="primary"
-                >
+                <ElLink :href="tip.documentation.url" target="_blank" rel="noopener noreferrer" type="primary">
                   {{ tip.documentation.label }}
                 </ElLink>
               </div>
@@ -386,6 +378,9 @@ async function setToolsOpen(open: boolean): Promise<void> {
     :teleported="false"
     width="min(860px, calc(100% - 32px))"
   >
-    <pre :key="originalSource" tabindex="0"><code>{{ originalSource === 'json' ? originalJson : originalSql }}</code></pre>
+    <pre
+      :key="originalSource"
+      tabindex="0"
+    ><code>{{ originalSource === 'json' ? originalJson : originalSql }}</code></pre>
   </ElDialog>
 </template>

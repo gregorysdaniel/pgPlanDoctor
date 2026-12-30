@@ -30,13 +30,9 @@ const tokenPattern = new RegExp(
   'uy',
 )
 
-const indexableFunctions = new Set([
-  'lower', 'upper', 'date_trunc', 'coalesce', 'substring', 'trim', 'btrim',
-])
+const indexableFunctions = new Set(['lower', 'upper', 'date_trunc', 'coalesce', 'substring', 'trim', 'btrim'])
 const functionKeywords = new Set(['from', 'for', 'both', 'leading', 'trailing'])
-const constants = new Set([
-  'true', 'false', 'null', 'current_date', 'current_timestamp', 'localtimestamp',
-])
+const constants = new Set(['true', 'false', 'null', 'current_date', 'current_timestamp', 'localtimestamp'])
 const rangeOperators = new Set(['<', '<=', '>', '>='])
 
 // Palavras que o PostgreSQL não aceita como nome de tabela sem aspas.
@@ -57,9 +53,7 @@ const reservedWords = new Set(
 )
 
 function quoteIdentifier(name: string): string {
-  return /^[a-z_][a-z0-9_]*$/.test(name) && !reservedWords.has(name)
-    ? name
-    : `"${name.replaceAll('"', '""')}"`
+  return /^[a-z_][a-z0-9_]*$/.test(name) && !reservedWords.has(name) ? name : `"${name.replaceAll('"', '""')}"`
 }
 
 function unquoteIdentifier(text: string): string {
@@ -137,7 +131,8 @@ function parseColumn(tokens: Token[], node: PlanNode): string | null {
     isPunctuation(parts[1], '.') &&
     parts[2].type === 'identifier' &&
     isOwnQualifier(parts[0], node)
-  ) return parts[2].text
+  )
+    return parts[2].text
   return null
 }
 
@@ -242,10 +237,9 @@ function parseComparison(tokens: Token[], node: PlanNode): Condition | null {
   // date_trunc só é imutável, e portanto indexável, para timestamp sem fuso.
   if (
     /\bdate_trunc\(/i.test(key.sql) &&
-    !valueTokens.some(
-      (token) => token.type === 'cast' && /^::timestamp(\(\d+\))? without time zone$/.test(token.text),
-    )
-  ) return null
+    !valueTokens.some((token) => token.type === 'cast' && /^::timestamp(\(\d+\))? without time zone$/.test(token.text))
+  )
+    return null
 
   return {
     ...key,
@@ -282,9 +276,7 @@ function searchKeys(conditions: Condition[]): string[] {
   for (const kind of ['equality', 'list'] as const) {
     for (const condition of conditions) if (condition.kind === kind) keys.add(condition.sql)
   }
-  const range = conditions.find(
-    (condition) => condition.kind === 'range' && !keys.has(condition.sql),
-  )
+  const range = conditions.find((condition) => condition.kind === 'range' && !keys.has(condition.sql))
   if (range) keys.add(range.sql)
   return [...keys]
 }
@@ -336,9 +328,7 @@ export function suggestSortIndex(sort: PlanNode): string | undefined {
   const filtered = parseConditions(scan.filter, scan)
   if (!located || !filtered) return undefined
   const conditions = [...located, ...filtered]
-  const equalities = new Set(
-    conditions.filter(({ kind }) => kind === 'equality').map(({ sql }) => sql),
-  )
+  const equalities = new Set(conditions.filter(({ kind }) => kind === 'equality').map(({ sql }) => sql))
 
   const sortColumns: string[] = []
   const sortExpressions = new Set<string>()

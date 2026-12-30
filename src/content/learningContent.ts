@@ -52,7 +52,8 @@ const explainCommandReference: LearningReference = {
 const plannerStatisticsReference: LearningReference = {
   label: 'PostgreSQL 17 — Statistics Used by the Planner',
   url: 'https://www.postgresql.org/docs/17/planner-stats.html',
-  description: 'Explicação das estatísticas usadas nas estimativas de linhas, incluindo a seção Single-Column Statistics.',
+  description:
+    'Explicação das estatísticas usadas nas estimativas de linhas, incluindo a seção Single-Column Statistics.',
 }
 
 const portugueseLearningArticles: LearningArticle[] = [
@@ -96,9 +97,7 @@ const portugueseLearningArticles: LearningArticle[] = [
       {
         id: 'perguntas-iniciais',
         title: 'Perguntas que podem ajudar',
-        paragraphs: [
-          'Algumas perguntas podem apoiar a leitura de um plano e indicar pontos que merecem mais atenção:',
-        ],
+        paragraphs: ['Algumas perguntas podem apoiar a leitura de um plano e indicar pontos que merecem mais atenção:'],
         bullets: [
           'Qual é a responsabilidade do planner e qual é a do executor?',
           'Quais operadores acessam os dados no plano observado?',
@@ -435,7 +434,9 @@ const englishLearningArticles: LearningArticle[] = [
       {
         id: 'perguntas',
         title: 'Questions that may help',
-        paragraphs: ['These questions offer starting points for interpreting measurements, taking into account the scale of the values and the context of the plan:'],
+        paragraphs: [
+          'These questions offer starting points for interpreting measurements, taking into account the scale of the values and the context of the plan:',
+        ],
         bullets: [
           'Was the estimated row count close to the actual count per execution? Could a LIMIT affect this interpretation?',
           'Is the observed value per execution or already accumulated?',

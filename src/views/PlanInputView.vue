@@ -13,7 +13,13 @@ const { explainInput, sqlInput, loadedAnalysis, parseError } = usePlanSession()
 const { addRecentPlan } = useRecentPlans()
 const { t } = useI18n()
 
-watch(explainInput, () => { parseError.value = null }, { flush: 'sync' })
+watch(
+  explainInput,
+  () => {
+    parseError.value = null
+  },
+  { flush: 'sync' },
+)
 
 async function analyzePlan(): Promise<void> {
   const originalJson = explainInput.value
@@ -30,10 +36,7 @@ async function analyzePlan(): Promise<void> {
     addRecentPlan(originalJson, plan.root)
     await router.push({ name: 'analysis' })
   } catch (error) {
-    parseError.value =
-      error instanceof PlanParseError
-        ? error.message
-        : t('input.loadError')
+    parseError.value = error instanceof PlanParseError ? error.message : t('input.loadError')
   }
 }
 
@@ -50,10 +53,7 @@ async function openRecentPlan(recentPlan: RecentPlan): Promise<void> {
     parseError.value = null
     await router.push({ name: 'analysis' })
   } catch (error) {
-    parseError.value =
-      error instanceof PlanParseError
-        ? error.message
-        : t('input.loadError')
+    parseError.value = error instanceof PlanParseError ? error.message : t('input.loadError')
   }
 }
 </script>

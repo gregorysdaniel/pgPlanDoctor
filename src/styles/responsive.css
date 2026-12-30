@@ -41,13 +41,13 @@
 @media (max-width: 1024px) {
   .analysis-workspace {
     grid-template-areas:
-      "graph"
-      "tools";
+      'graph'
+      'tools';
     grid-template-columns: minmax(0, 1fr);
   }
 
   .analysis-workspace--tools-collapsed {
-    grid-template-areas: "graph";
+    grid-template-areas: 'graph';
   }
 
   .graph-pane {
@@ -315,7 +315,7 @@
     border: 0;
   }
 
-  .validation-table td:nth-child(n+3) {
+  .validation-table td:nth-child(n + 3) {
     grid-column: 1 / -1;
   }
 

@@ -15,9 +15,7 @@
           "Actual Total Time": 1.275,
           "Actual Rows": 10,
           "Actual Loops": 1,
-          "Sort Key": [
-            "created_at DESC"
-          ],
+          "Sort Key": ["created_at DESC"],
           "Sort Method": "top-N heapsort",
           "Sort Space Used": 25,
           "Sort Space Type": "Memory",

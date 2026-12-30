@@ -47,9 +47,7 @@ describe('índice para o filtro', () => {
     // Só o primeiro intervalo delimita a busca.
     { filter: '((amount > 100) AND (quantity < 5))', keys: 'amount' },
   ])('usa ($keys) para $filter', ({ filter, keys }) => {
-    expect(suggestFilterIndex(parseOperator(ordersScan({ Filter: filter })))).toBe(
-      `CREATE INDEX ON orders (${keys});`,
-    )
+    expect(suggestFilterIndex(parseOperator(ordersScan({ Filter: filter })))).toBe(`CREATE INDEX ON orders (${keys});`)
   })
 
   it.each([
@@ -64,9 +62,7 @@ describe('índice para o filtro', () => {
 
   it('omite o comando sem filtro ou sem tabela', () => {
     expect(suggestFilterIndex(parseOperator(ordersScan()))).toBeUndefined()
-    expect(
-      suggestFilterIndex(parseOperator(operator('Seq Scan', { Filter: '(customer_id = 42)' }))),
-    ).toBeUndefined()
+    expect(suggestFilterIndex(parseOperator(operator('Seq Scan', { Filter: '(customer_id = 42)' })))).toBeUndefined()
   })
 })
 
@@ -85,8 +81,7 @@ describe('índice de expressão', () => {
   })
 
   it('omite date_trunc com fuso, que o PostgreSQL recusa no índice', () => {
-    const filter =
-      "(date_trunc('day'::text, created_at) = '2024-01-01 00:00:00+00'::timestamp with time zone)"
+    const filter = "(date_trunc('day'::text, created_at) = '2024-01-01 00:00:00+00'::timestamp with time zone)"
 
     expect(suggestExpressionIndex(parseOperator(ordersScan({ Filter: filter })))).toBeUndefined()
   })

@@ -5,9 +5,7 @@ import { accumulatedTime, numberNodes, timeShare } from './plan'
 describe('tempo dos operadores', () => {
   function rootWithChild(rootTime: number, childTime: number) {
     const root = parseOperator(
-      operator('Limit', { 'Actual Total Time': rootTime }, [
-        operator('Seq Scan', { 'Actual Total Time': childTime }),
-      ]),
+      operator('Limit', { 'Actual Total Time': rootTime }, [operator('Seq Scan', { 'Actual Total Time': childTime })]),
     )
     return { root, child: root.children![0] }
   }
@@ -28,10 +26,7 @@ describe('tempo dos operadores', () => {
 describe('numeração dos operadores', () => {
   it('segue a ordem do EXPLAIN, com cada ramo completo antes do próximo', () => {
     const root = parseOperator(
-      operator('Hash Join', {}, [
-        operator('Sort', {}, [operator('Seq Scan')]),
-        operator('Hash'),
-      ]),
+      operator('Hash Join', {}, [operator('Sort', {}, [operator('Seq Scan')]), operator('Hash')]),
     )
 
     expect([...numberNodes(root)]).toEqual([

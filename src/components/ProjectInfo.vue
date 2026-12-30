@@ -35,15 +35,17 @@ const technicalSteps = computed<TechnicalStep[]>(() => [
   },
 ])
 
-const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(id => {
-  const key = `about.${id.toLowerCase()}`
-  return {
-    id,
-    heuristic: t(`${key}.name`),
-    activation: t(`${key}.activation`),
-    comparison: t(`${key}.comparison`),
-  }
-}))
+const heuristicValidations = computed<HeuristicValidation[]>(() =>
+  ruleIds.map((id) => {
+    const key = `about.${id.toLowerCase()}`
+    return {
+      id,
+      heuristic: t(`${key}.name`),
+      activation: t(`${key}.activation`),
+      comparison: t(`${key}.comparison`),
+    }
+  }),
+)
 </script>
 
 <template>
@@ -95,10 +97,16 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(i
                 :key="item.id"
                 :class="{ 'validation-table__selected': route.hash === '#' + item.id }"
               >
-                <td><code>{{ item.id }}</code></td>
+                <td>
+                  <code>{{ item.id }}</code>
+                </td>
                 <td>{{ item.heuristic }}</td>
-                <td><strong>{{ t('about.activation') }}</strong>{{ item.activation }}</td>
-                <td><strong>{{ t('about.comparison') }}</strong>{{ item.comparison }}</td>
+                <td>
+                  <strong>{{ t('about.activation') }}</strong>{{ item.activation }}
+                </td>
+                <td>
+                  <strong>{{ t('about.comparison') }}</strong>{{ item.comparison }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -107,12 +115,7 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(i
         <p class="project-info__note">
           {{ t('about.protocol') }}
         </p>
-        <a
-          class="project-info__external-link"
-          :href="benchmarkGithubUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a class="project-info__external-link" :href="benchmarkGithubUrl" target="_blank" rel="noopener noreferrer">
           {{ t('about.github') }}
         </a>
       </section>
@@ -129,7 +132,6 @@ const heuristicValidations = computed<HeuristicValidation[]>(() => ruleIds.map(i
           <li>{{ t('about.limitFormat') }}</li>
         </ul>
       </section>
-
     </article>
   </main>
 </template>

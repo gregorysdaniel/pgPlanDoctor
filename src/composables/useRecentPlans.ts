@@ -114,10 +114,10 @@ function addRecentPlan(source: string, plan: PlanNode): void {
     relations: collectRelations(plan),
   }
 
-  recentPlans.value = [
-    recentPlan,
-    ...recentPlans.value.filter((item) => item.id !== recentPlan.id),
-  ].slice(0, MAXIMUM_RECENT_PLANS)
+  recentPlans.value = [recentPlan, ...recentPlans.value.filter((item) => item.id !== recentPlan.id)].slice(
+    0,
+    MAXIMUM_RECENT_PLANS,
+  )
 
   persistRecentPlans()
 }

@@ -50,8 +50,7 @@ export const router = createRouter({
       component: LearningArticleView,
       props: true,
       meta: { section: 'learning' },
-      beforeEnter: (to) =>
-        findLearningArticle(String(to.params.slug)) !== null || { name: 'learning' },
+      beforeEnter: (to) => findLearningArticle(String(to.params.slug)) !== null || { name: 'learning' },
     },
     {
       path: '/sobre',
@@ -74,9 +73,7 @@ function updateDocumentTitle(): void {
     return
   }
 
-  document.title = typeof to.meta.titleKey === 'string'
-    ? translate(to.meta.titleKey)
-    : translate('title.home')
+  document.title = typeof to.meta.titleKey === 'string' ? translate(to.meta.titleKey) : translate('title.home')
 }
 
 router.afterEach(updateDocumentTitle)

@@ -215,7 +215,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--ink-muted);
-  content: "";
+  content: '';
 }
 
 .validation-table__selected {

@@ -41,16 +41,45 @@ function rows(value: number): string {
 
 const metrics = computed(() => {
   const values = props.node.metrics
-  const observed = (value: string) => executed.value ? value : '—'
+  const observed = (value: string) => (executed.value ? value : '—')
   return [
-    { label: t('tree.rowsPerExecution'), field: 'Actual Rows / Plan Rows', observed: observed(rows(values.actualRows)), estimated: rows(values.estimatedRows) },
+    {
+      label: t('tree.rowsPerExecution'),
+      field: 'Actual Rows / Plan Rows',
+      observed: observed(rows(values.actualRows)),
+      estimated: rows(values.estimatedRows),
+    },
     ...(values.startupTimeMs !== undefined
-      ? [{ label: t('tree.startupTime'), field: 'Actual Startup Time', observed: observed(time(values.startupTimeMs)), estimated: '—' }]
+      ? [
+          {
+            label: t('tree.startupTime'),
+            field: 'Actual Startup Time',
+            observed: observed(time(values.startupTimeMs)),
+            estimated: '—',
+          },
+        ]
       : []),
-    { label: t('tree.inclusiveTime'), field: 'Actual Total Time', observed: observed(time(values.totalTimeMs)), estimated: '—' },
-    { label: t('tree.executions'), field: 'Actual Loops', observed: integerFormatter.value.format(values.loops), estimated: '—' },
+    {
+      label: t('tree.inclusiveTime'),
+      field: 'Actual Total Time',
+      observed: observed(time(values.totalTimeMs)),
+      estimated: '—',
+    },
+    {
+      label: t('tree.executions'),
+      field: 'Actual Loops',
+      observed: integerFormatter.value.format(values.loops),
+      estimated: '—',
+    },
     ...(values.rowsRemovedByFilter !== undefined
-      ? [{ label: t('tree.filteredRows'), field: 'Rows Removed by Filter', observed: observed(rows(values.rowsRemovedByFilter)), estimated: '—' }]
+      ? [
+          {
+            label: t('tree.filteredRows'),
+            field: 'Rows Removed by Filter',
+            observed: observed(rows(values.rowsRemovedByFilter)),
+            estimated: '—',
+          },
+        ]
       : []),
   ]
 })
@@ -70,21 +99,41 @@ const totals = computed(() => {
 const planning = computed(() => {
   const values = props.node.metrics
   return [
-    ...(values.startupCost !== undefined ? [{ label: t('tree.startupCost'), field: 'Startup Cost', value: decimalFormatter.value.format(values.startupCost) }] : []),
-    ...(values.totalCost !== undefined ? [{ label: t('tree.plannedCost'), field: 'Total Cost', value: decimalFormatter.value.format(values.totalCost) }] : []),
-    ...(values.planWidth !== undefined ? [{ label: t('tree.rowWidth'), field: 'Plan Width', value: `${integerFormatter.value.format(values.planWidth)} B` }] : []),
+    ...(values.startupCost !== undefined
+      ? [
+          {
+            label: t('tree.startupCost'),
+            field: 'Startup Cost',
+            value: decimalFormatter.value.format(values.startupCost),
+          },
+        ]
+      : []),
+    ...(values.totalCost !== undefined
+      ? [{ label: t('tree.plannedCost'), field: 'Total Cost', value: decimalFormatter.value.format(values.totalCost) }]
+      : []),
+    ...(values.planWidth !== undefined
+      ? [
+          {
+            label: t('tree.rowWidth'),
+            field: 'Plan Width',
+            value: `${integerFormatter.value.format(values.planWidth)} B`,
+          },
+        ]
+      : []),
   ]
 })
 
-const conditions = computed(() => [
-  { field: 'Index Cond', value: props.node.indexCondition },
-  { field: 'Recheck Cond', value: props.node.recheckCondition },
-  { field: 'Filter', value: props.node.filter },
-  { field: 'Hash Cond', value: props.node.hashCondition },
-  { field: 'Merge Cond', value: props.node.mergeCondition },
-  { field: 'Join Filter', value: props.node.joinFilter },
-  { field: 'Sort Key', value: props.node.sortKeys?.join(', ') },
-].filter((condition): condition is { field: string; value: string } => !!condition.value))
+const conditions = computed(() =>
+  [
+    { field: 'Index Cond', value: props.node.indexCondition },
+    { field: 'Recheck Cond', value: props.node.recheckCondition },
+    { field: 'Filter', value: props.node.filter },
+    { field: 'Hash Cond', value: props.node.hashCondition },
+    { field: 'Merge Cond', value: props.node.mergeCondition },
+    { field: 'Join Filter', value: props.node.joinFilter },
+    { field: 'Sort Key', value: props.node.sortKeys?.join(', ') },
+  ].filter((condition): condition is { field: string; value: string } => !!condition.value),
+)
 
 const tabs = computed(() => [
   { id: 'general' as const, label: t('tree.general') },
@@ -104,13 +153,15 @@ const bufferLabels = {
   tempWritten: 'tree.tempWritten',
 }
 
-const buffers = computed(() => bufferFields.flatMap(([key, field]) => {
-  const value = props.node.metrics.buffers?.[key]
-  return value === undefined ? [] : [{ label: t(bufferLabels[key]), field, value }]
-}))
+const buffers = computed(() =>
+  bufferFields.flatMap(([key, field]) => {
+    const value = props.node.metrics.buffers?.[key]
+    return value === undefined ? [] : [{ label: t(bufferLabels[key]), field, value }]
+  }),
+)
 
 async function navigateTab(event: KeyboardEvent): Promise<void> {
-  const current = tabs.value.findIndex(tab => tab.id === activeTab.value)
+  const current = tabs.value.findIndex((tab) => tab.id === activeTab.value)
   let target: number
   if (event.key === 'ArrowRight') target = (current + 1) % tabs.value.length
   else if (event.key === 'ArrowLeft') target = (current - 1 + tabs.value.length) % tabs.value.length
@@ -124,7 +175,7 @@ async function navigateTab(event: KeyboardEvent): Promise<void> {
 }
 
 watch(tabs, () => {
-  if (!tabs.value.some(tab => tab.id === activeTab.value)) activeTab.value = 'general'
+  if (!tabs.value.some((tab) => tab.id === activeTab.value)) activeTab.value = 'general'
 })
 
 let observer: ResizeObserver | null = null
@@ -202,8 +253,12 @@ onBeforeUnmount(() => observer?.disconnect())
         <span
           v-if="attentionCount > 0"
           class="plan-node-inspector__attention"
-          :aria-label="t(attentionCount === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count: attentionCount })"
-          :title="t(attentionCount === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count: attentionCount })"
+          :aria-label="
+            t(attentionCount === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count: attentionCount })
+          "
+          :title="
+            t(attentionCount === 1 ? 'analysis.nodeTips.one' : 'analysis.nodeTips.other', { count: attentionCount })
+          "
         >
           <PhWarningCircle :size="16" weight="bold" aria-hidden="true" />
           {{ attentionCount }}
@@ -224,7 +279,9 @@ onBeforeUnmount(() => observer?.disconnect())
         :tabindex="activeTab === tab.id ? 0 : -1"
         @click="activeTab = tab.id"
         @keydown="navigateTab"
-      >{{ tab.label }}</button>
+      >
+        {{ tab.label }}
+      </button>
     </div>
 
     <section
@@ -238,25 +295,61 @@ onBeforeUnmount(() => observer?.disconnect())
       <template v-if="activeTab === 'general'">
         <p v-if="!executed" class="plan-node-inspector__note">{{ t('tree.notExecuted') }}</p>
         <dl v-if="node.relation || node.indexName || node.joinType" class="plan-node-inspector__context">
-          <div v-if="node.relation"><dt>{{ t('tree.relation') }}</dt><dd><code>{{ node.relation }}</code></dd></div>
-          <div v-if="node.indexName"><dt>{{ t('analysis.index') }}</dt><dd><code>{{ node.indexName }}</code></dd></div>
-          <div v-if="node.joinType"><dt>{{ t('tree.joinType') }}</dt><dd><code>{{ node.joinType }}</code></dd></div>
+          <div v-if="node.relation">
+            <dt>{{ t('tree.relation') }}</dt>
+            <dd>
+              <code>{{ node.relation }}</code>
+            </dd>
+          </div>
+          <div v-if="node.indexName">
+            <dt>{{ t('analysis.index') }}</dt>
+            <dd>
+              <code>{{ node.indexName }}</code>
+            </dd>
+          </div>
+          <div v-if="node.joinType">
+            <dt>{{ t('tree.joinType') }}</dt>
+            <dd>
+              <code>{{ node.joinType }}</code>
+            </dd>
+          </div>
         </dl>
         <table class="plan-node-inspector__metrics">
-          <caption>{{ t('tree.executionMetrics') }}</caption>
-          <thead><tr><th scope="col">{{ t('tree.metric') }}</th><th scope="col">{{ t('tree.observed') }}</th><th scope="col">{{ t('tree.estimated') }}</th></tr></thead>
+          <caption>
+            {{
+              t('tree.executionMetrics')
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('tree.metric') }}</th>
+              <th scope="col">{{ t('tree.observed') }}</th>
+              <th scope="col">{{ t('tree.estimated') }}</th>
+            </tr>
+          </thead>
           <tbody>
             <tr v-for="metric in metrics" :key="metric.field">
               <th scope="row" :title="metric.field">{{ metric.label }}</th>
-              <td>{{ metric.observed }}</td><td>{{ metric.estimated }}</td>
+              <td>{{ metric.observed }}</td>
+              <td>{{ metric.estimated }}</td>
             </tr>
           </tbody>
         </table>
         <template v-if="totals.length">
           <h4>{{ t('tree.totals') }}</h4>
-          <dl class="plan-node-inspector__values"><div v-for="total in totals" :key="total.label"><dt>{{ total.label }}</dt><dd>{{ total.value }}</dd></div></dl>
+          <dl class="plan-node-inspector__values">
+            <div v-for="total in totals" :key="total.label">
+              <dt>{{ total.label }}</dt>
+              <dd>{{ total.value }}</dd>
+            </div>
+          </dl>
         </template>
-        <dl v-if="executed" class="plan-node-inspector__values"><div><dt>{{ t('tree.relativeTime') }}</dt><dd>{{ timeShare }}</dd></div></dl>
+        <dl v-if="executed" class="plan-node-inspector__values">
+          <div>
+            <dt>{{ t('tree.relativeTime') }}</dt>
+            <dd>{{ timeShare }}</dd>
+          </div>
+        </dl>
         <RouterLink
           class="plan-node-inspector__learning-link"
           :to="{ name: 'learning-article', params: { slug: 'metricas-essenciais' } }"
@@ -271,32 +364,58 @@ onBeforeUnmount(() => observer?.disconnect())
 
         <template v-if="planning.length">
           <h4>{{ t('analysis.planning') }}</h4>
-          <dl class="plan-node-inspector__values"><div v-for="value in planning" :key="value.field"><dt :title="value.field">{{ value.label }}</dt><dd>{{ value.value }}</dd></div></dl>
+          <dl class="plan-node-inspector__values">
+            <div v-for="value in planning" :key="value.field">
+              <dt :title="value.field">{{ value.label }}</dt>
+              <dd>{{ value.value }}</dd>
+            </div>
+          </dl>
         </template>
-
       </template>
 
       <template v-else-if="activeTab === 'conditions'">
         <h4 class="plan-node-inspector__section-heading">{{ t('tree.conditions') }}</h4>
         <dl class="plan-node-inspector__conditions">
-          <div v-if="node.indexName"><dt><code>Index Name</code></dt><dd><code>{{ node.indexName }}</code></dd></div>
+          <div v-if="node.indexName">
+            <dt><code>Index Name</code></dt>
+            <dd>
+              <code>{{ node.indexName }}</code>
+            </dd>
+          </div>
           <div v-for="condition in conditions" :key="condition.field">
-            <dt><code>{{ condition.field }}</code></dt>
-            <dd><code>{{ condition.value }}</code></dd>
+            <dt>
+              <code>{{ condition.field }}</code>
+            </dt>
+            <dd>
+              <code>{{ condition.value }}</code>
+            </dd>
           </div>
         </dl>
       </template>
 
       <template v-else-if="activeTab === 'buffers'">
         <table class="plan-node-inspector__buffers">
-          <caption>{{ t('tree.bufferCounts') }}</caption>
-          <tbody><tr v-for="buffer in buffers" :key="buffer.field"><th scope="row" :title="buffer.field">{{ buffer.label }}</th><td>{{ integerFormatter.format(buffer.value) }}</td></tr></tbody>
+          <caption>
+            {{
+              t('tree.bufferCounts')
+            }}
+          </caption>
+          <tbody>
+            <tr v-for="buffer in buffers" :key="buffer.field">
+              <th scope="row" :title="buffer.field">{{ buffer.label }}</th>
+              <td>{{ integerFormatter.format(buffer.value) }}</td>
+            </tr>
+          </tbody>
         </table>
       </template>
 
       <template v-else>
         <h4 class="plan-node-inspector__section-heading">{{ t('tree.outputFields') }}</h4>
-        <ol class="plan-node-inspector__output"><li v-for="(field, index) in node.output" :key="index"><code>{{ field }}</code></li></ol>
+        <ol class="plan-node-inspector__output">
+          <li v-for="(field, index) in node.output" :key="index">
+            <code>{{ field }}</code>
+          </li>
+        </ol>
       </template>
     </section>
   </article>

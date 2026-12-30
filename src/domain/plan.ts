@@ -9,7 +9,7 @@ export const bufferFields = [
   ['tempWritten', 'Temp Written Blocks'],
 ] as const
 
-type BufferKey = typeof bufferFields[number][0]
+type BufferKey = (typeof bufferFields)[number][0]
 export type PlanBuffers = Partial<Record<BufferKey, number>>
 
 export interface PlanMetrics {

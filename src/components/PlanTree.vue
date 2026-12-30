@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy'
-import {
-  PhCornersOut,
-  PhMagnifyingGlassMinus,
-  PhMagnifyingGlassPlus,
-  PhWarningCircle,
-} from '@phosphor-icons/vue'
+import { PhCornersOut, PhMagnifyingGlassMinus, PhMagnifyingGlassPlus, PhWarningCircle } from '@phosphor-icons/vue'
 import { accumulatedTime, timeBand, timeShare, type PlanNode } from '../domain/plan'
 import PlanNodeDetails from './PlanNodeDetails.vue'
 import { useI18n } from '../i18n'
@@ -60,14 +55,13 @@ const overviewMaximumLines = 3
 const clickTolerance = 4
 
 const rowFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const decimalFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
-)
+const decimalFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
 const timeFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
-  }),
+  () =>
+    new Intl.NumberFormat(locale.value, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 3,
+    }),
 )
 
 let resizeObserver: ResizeObserver | null = null
@@ -115,9 +109,7 @@ function attentionCount(node: PlanNode): number {
 }
 
 function nodeHeight(node: PlanNode): number {
-  return expandedIds.value.has(node.id)
-    ? expandedHeights.value.get(node.id) ?? expandedNodeHeight
-    : compactNodeHeight
+  return expandedIds.value.has(node.id) ? (expandedHeights.value.get(node.id) ?? expandedNodeHeight) : compactNodeHeight
 }
 
 function widthOf(node: PlanNode): number {
@@ -135,12 +127,8 @@ const layout = computed(() => {
     )(root)
   const positionedNodes = positionedRoot.descendants()
   const maximumDepth = Math.max(...positionedNodes.map((node) => node.depth))
-  const minimumTreeY = Math.min(
-    ...positionedNodes.map((node) => node.x - nodeHeight(node.data) / 2),
-  )
-  const maximumTreeY = Math.max(
-    ...positionedNodes.map((node) => node.x + nodeHeight(node.data) / 2),
-  )
+  const minimumTreeY = Math.min(...positionedNodes.map((node) => node.x - nodeHeight(node.data) / 2))
+  const maximumTreeY = Math.max(...positionedNodes.map((node) => node.x + nodeHeight(node.data) / 2))
   const columnWidths = new Map<number, number>()
   for (const node of positionedNodes) {
     columnWidths.set(node.depth, Math.max(columnWidths.get(node.depth) ?? 0, widthOf(node.data)))
@@ -185,9 +173,7 @@ const layout = computed(() => {
 })
 
 const isOverview = computed(() => zoom.value < overviewScale)
-const viewportTransform = computed(
-  () => `translate(${translateX.value} ${translateY.value}) scale(${zoom.value})`,
-)
+const viewportTransform = computed(() => `translate(${translateX.value} ${translateY.value}) scale(${zoom.value})`)
 // Sem Execution Time, o tempo total seria o da raiz, que o próprio nó raiz já mostra.
 const outputTimes = computed(() => [
   ...(props.executionTimeMs !== undefined
@@ -208,9 +194,7 @@ function timeRatio(node: PlanNode): number {
 }
 
 function formatTimeValue(value: number): string {
-  return value >= 1_000
-    ? `${timeFormatter.value.format(value / 1_000)} s`
-    : `${timeFormatter.value.format(value)} ms`
+  return value >= 1_000 ? `${timeFormatter.value.format(value / 1_000)} s` : `${timeFormatter.value.format(value)} ms`
 }
 
 function formatTime(node: PlanNode): string {
@@ -239,9 +223,7 @@ function subtitle(node: PlanNode): string {
 }
 
 function truncate(value: string, maximumLength: number): string {
-  return value.length <= maximumLength
-    ? value
-    : `${value.slice(0, maximumLength - 1)}…`
+  return value.length <= maximumLength ? value : `${value.slice(0, maximumLength - 1)}…`
 }
 
 function numberLabel(node: PlanNode): string {
@@ -302,9 +284,11 @@ function toggleExpanded(node: PlanNode): void {
 
     translateX.value += (positionBeforeChange.x - positionAfterChange.x) * zoom.value
     translateY.value += (positionBeforeChange.y - positionAfterChange.y) * zoom.value
-    const element = [...(viewport.value?.querySelectorAll<SVGElement>('.plan-node') ?? [])]
-      .find(candidate => candidate.dataset.nodeId === node.id)
-    if (next.has(node.id)) element?.querySelector<HTMLButtonElement>('.plan-node-inspector__toggle')?.focus({ preventScroll: true })
+    const element = [...(viewport.value?.querySelectorAll<SVGElement>('.plan-node') ?? [])].find(
+      (candidate) => candidate.dataset.nodeId === node.id,
+    )
+    if (next.has(node.id))
+      element?.querySelector<HTMLButtonElement>('.plan-node-inspector__toggle')?.focus({ preventScroll: true })
     else element?.focus({ preventScroll: true })
   })
 }
@@ -313,7 +297,7 @@ function resizeExpanded(node: PlanNode, height: number): void {
   if (expandedHeights.value.get(node.id) === height) return
   const scheduleAnchor = resizeAnchor === null
   if (scheduleAnchor) {
-    const selected = layout.value.nodes.find(item => item.node.data.id === props.selectedId)
+    const selected = layout.value.nodes.find((item) => item.node.data.id === props.selectedId)
     if (selected) resizeAnchor = { id: selected.node.data.id, x: selected.x, y: selected.y }
   }
   const next = new Map(expandedHeights.value)
@@ -324,7 +308,7 @@ function resizeExpanded(node: PlanNode, height: number): void {
   void nextTick(() => {
     if (resizeAnchor !== before) return
     resizeAnchor = null
-    const after = layout.value.nodes.find(item => item.node.data.id === before.id)
+    const after = layout.value.nodes.find((item) => item.node.data.id === before.id)
     if (!after) return
     translateX.value += (before.x - after.x) * zoom.value
     translateY.value += (before.y - after.y) * zoom.value
@@ -359,23 +343,17 @@ function fitForReading(): void {
   const toolbarSpace = controls ? viewportWidth.value - controls.offsetLeft : 0
   const availableWidth = Math.max(1, viewportWidth.value - viewportPadding * 2 - toolbarSpace)
   const availableHeight = Math.max(1, viewportHeight.value - viewportPadding * 2)
-  const scaleToFit = Math.min(
-    availableWidth / layout.value.width,
-    availableHeight / layout.value.height,
-    1,
-  )
+  const scaleToFit = Math.min(availableWidth / layout.value.width, availableHeight / layout.value.height, 1)
   const nextZoom = clampScale(Math.max(readableMinimumScale, scaleToFit))
   const renderedWidth = layout.value.width * nextZoom
   const renderedHeight = layout.value.height * nextZoom
 
   zoom.value = nextZoom
-  translateX.value = renderedWidth <= availableWidth
-    ? viewportPadding + (availableWidth - renderedWidth) / 2
-    : viewportPadding - paddingX * nextZoom
-  translateY.value = Math.max(
-    (viewportHeight.value - renderedHeight) / 2,
-    viewportPadding - paddingY * nextZoom,
-  )
+  translateX.value =
+    renderedWidth <= availableWidth
+      ? viewportPadding + (availableWidth - renderedWidth) / 2
+      : viewportPadding - paddingX * nextZoom
+  translateY.value = Math.max((viewportHeight.value - renderedHeight) / 2, viewportPadding - paddingY * nextZoom)
 }
 
 function focusNode(nodeId: string): void {
@@ -402,11 +380,7 @@ function onWheel(event: WheelEvent): void {
   const bounds = viewport.value?.getBoundingClientRect()
   if (!bounds) return
 
-  zoomBy(
-    event.deltaY < 0 ? 1.12 : 1 / 1.12,
-    event.clientX - bounds.left,
-    event.clientY - bounds.top,
-  )
+  zoomBy(event.deltaY < 0 ? 1.12 : 1 / 1.12, event.clientX - bounds.left, event.clientY - bounds.top)
 }
 
 function onPointerDown(event: PointerEvent): void {
@@ -507,14 +481,16 @@ defineExpose({ focusNode })
             :key="`${link.child.node.data.id}-${link.parent.node.data.id}`"
             class="plan-link"
             marker-end="url(#plan-flow-arrow)"
-            :d="linkPath(
-              link.child.x,
-              link.child.y,
-              link.parent.x,
-              link.parent.y,
-              link.child.node.data,
-              link.parent.node.data,
-            )"
+            :d="
+              linkPath(
+                link.child.x,
+                link.child.y,
+                link.parent.x,
+                link.parent.y,
+                link.child.node.data,
+                link.parent.node.data,
+              )
+            "
           />
           <path
             class="plan-link plan-output-link"
@@ -560,7 +536,13 @@ defineExpose({ focusNode })
                 :key="index"
                 x="0"
                 :y="(index - (overviewLines(item.node.data).length - 1) / 2) * overviewLineHeight"
-              ><template v-if="index === 0"><tspan class="plan-node__overview-number">{{ numberLabel(item.node.data) }}</tspan>{{ line.slice(numberLabel(item.node.data).length) }}</template><template v-else>{{ line }}</template></tspan>
+              >
+                <template v-if="index === 0">
+                  <tspan class="plan-node__overview-number">{{ numberLabel(item.node.data) }}</tspan>
+                  <tspan>{{ line.slice(numberLabel(item.node.data).length) }}</tspan>
+                </template>
+                <template v-else>{{ line }}</template>
+              </tspan>
             </text>
             <template v-else>
               <g
@@ -586,18 +568,18 @@ defineExpose({ focusNode })
               >
                 {{ truncate(item.node.data.relation ?? subtitle(item.node.data), 21) }}
               </text>
-              <text
-                class="plan-node__number"
-                :x="nodeWidth / 2 - 15"
-                :y="topOf(item.node.data) + 52"
-                text-anchor="end"
-              >
+              <text class="plan-node__number" :x="nodeWidth / 2 - 15" :y="topOf(item.node.data) + 52" text-anchor="end">
                 {{ numberLabel(item.node.data) }}
               </text>
               <text class="plan-node__rows" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 80">
                 {{ truncate(compactRows(item.node.data), 24) }}
               </text>
-              <text v-if="item.node.data.metrics.loops" class="plan-node__time" :x="-nodeWidth / 2 + 15" :y="topOf(item.node.data) + 103">
+              <text
+                v-if="item.node.data.metrics.loops"
+                class="plan-node__time"
+                :x="-nodeWidth / 2 + 15"
+                :y="topOf(item.node.data) + 103"
+              >
                 {{ formatTime(item.node.data) }}
               </text>
               <text

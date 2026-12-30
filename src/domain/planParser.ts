@@ -58,11 +58,7 @@ function unwrapPlan(input: unknown): { root: JsonObject; metadata: JsonObject } 
   throw new PlanParseError(translate('parser.missingPlan'))
 }
 
-function parseNode(
-  rawNode: JsonObject,
-  path: string,
-  identifiers: Map<string, number>,
-): PlanNode {
+function parseNode(rawNode: JsonObject, path: string, identifiers: Map<string, number>): PlanNode {
   const type = requireString(rawNode, 'Node Type', path)
   const relation = optionalString(rawNode, 'Relation Name', path)
   const schema = optionalString(rawNode, 'Schema', path)
@@ -122,9 +118,7 @@ function parseNode(
   }
 
   if (rawChildren !== undefined) {
-    node.children = rawChildren.map((child, index) =>
-      parseNode(child, `${path}.Plans[${index}]`, identifiers),
-    )
+    node.children = rawChildren.map((child, index) => parseNode(child, `${path}.Plans[${index}]`, identifiers))
   }
 
   return node
@@ -168,12 +162,13 @@ function classifyNode(type: string): PlanNodeKind {
 }
 
 function nextIdentifier(type: string, identifiers: Map<string, number>): string {
-  const prefix = type
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'node'
+  const prefix =
+    type
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'node'
   const next = (identifiers.get(prefix) ?? 0) + 1
 
   identifiers.set(prefix, next)
@@ -230,11 +225,7 @@ function optionalNumber(object: JsonObject, key: string, path: string): number |
   return value
 }
 
-function optionalStringArray(
-  object: JsonObject,
-  key: string,
-  path: string,
-): string[] | undefined {
+function optionalStringArray(object: JsonObject, key: string, path: string): string[] | undefined {
   const value = object[key]
   if (value === undefined) return undefined
 
@@ -245,11 +236,7 @@ function optionalStringArray(
   return value
 }
 
-function optionalObjectArray(
-  object: JsonObject,
-  key: string,
-  path: string,
-): JsonObject[] | undefined {
+function optionalObjectArray(object: JsonObject, key: string, path: string): JsonObject[] | undefined {
   const value = object[key]
   if (value === undefined) return undefined
 

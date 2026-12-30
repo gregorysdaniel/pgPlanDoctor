@@ -161,7 +161,7 @@
 }
 
 .copy-sql:hover,
-.plan-editor__header button:is(:hover, :focus-visible, [aria-expanded="true"]),
+.plan-editor__header button:is(:hover, :focus-visible, [aria-expanded='true']),
 .plan-editor__actions button:not(.el-button):is(:hover, :focus-visible) {
   color: var(--primary);
   background: var(--primary-soft);

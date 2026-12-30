@@ -12,7 +12,9 @@ export function useClipboard() {
       copyStatus.value = 'copyError'
     }
     clearTimeout(timeout)
-    timeout = window.setTimeout(() => { copyStatus.value = null }, 3500)
+    timeout = window.setTimeout(() => {
+      copyStatus.value = null
+    }, 3500)
   }
 
   onBeforeUnmount(() => clearTimeout(timeout))

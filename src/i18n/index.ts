@@ -40,10 +40,9 @@ function browserLocale(): AppLocale {
 
 function applyLocale(): void {
   document.documentElement.lang = locale.value
-  document.querySelector('meta[name="description"]')?.setAttribute(
-    'content',
-    messages[locale.value]['meta.description'] ?? ptBR['meta.description'],
-  )
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute('content', messages[locale.value]['meta.description'] ?? ptBR['meta.description'])
 }
 
 export function initializeLocale(): void {

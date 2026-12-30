@@ -100,9 +100,7 @@ describe('métricas', () => {
 
   it('diferencia linhas descartadas ausentes de zero', () => {
     expect(parseOperator(operator('Seq Scan')).metrics.rowsRemovedByFilter).toBeUndefined()
-    expect(
-      parseOperator(operator('Seq Scan', { 'Rows Removed by Filter': 0 })).metrics.rowsRemovedByFilter,
-    ).toBe(0)
+    expect(parseOperator(operator('Seq Scan', { 'Rows Removed by Filter': 0 })).metrics.rowsRemovedByFilter).toBe(0)
   })
 
   it('omite o grupo de buffers quando nenhum contador foi informado', () => {
@@ -110,11 +108,13 @@ describe('métricas', () => {
   })
 
   it('preserva contadores parciais sem multiplicá-los pelos loops', () => {
-    const { metrics } = parseOperator(operator('Seq Scan', {
-      'Actual Loops': 10,
-      'Shared Read Blocks': 12,
-      'Temp Written Blocks': 0,
-    }))
+    const { metrics } = parseOperator(
+      operator('Seq Scan', {
+        'Actual Loops': 10,
+        'Shared Read Blocks': 12,
+        'Temp Written Blocks': 0,
+      }),
+    )
 
     expect(metrics.buffers).toStrictEqual({ sharedRead: 12, tempWritten: 0 })
   })
@@ -122,9 +122,7 @@ describe('métricas', () => {
 
 describe('operadores', () => {
   it('atribui IDs únicos a operadores do mesmo tipo', () => {
-    const { children } = parseOperator(
-      operator('Hash Join', {}, [operator('Seq Scan'), operator('Seq Scan')]),
-    )
+    const { children } = parseOperator(operator('Hash Join', {}, [operator('Seq Scan'), operator('Seq Scan')]))
 
     expect(children?.map(({ id }) => id)).toEqual(['seq-scan-1', 'seq-scan-2'])
   })

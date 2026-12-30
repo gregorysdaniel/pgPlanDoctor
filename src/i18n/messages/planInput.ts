@@ -1,6 +1,7 @@
 export const ptBR = {
   'input.title': 'Planos de execução do PostgreSQL',
-  'input.description': 'Visualize em uma árvore o plano escolhido pelo PostgreSQL. O pgPlanDoctor sinaliza possíveis gargalos e sugere como investigá-los.',
+  'input.description':
+    'Visualize em uma árvore o plano escolhido pelo PostgreSQL. O pgPlanDoctor sinaliza possíveis gargalos e sugere como investigá-los.',
   'input.localDetail': 'O plano é analisado e salvo neste navegador, sem ser enviado a um servidor.',
   'input.howToJson': 'Como obter o JSON',
   'input.sqlHint': 'Coloque EXPLAIN (ANALYZE, FORMAT JSON) antes da sua consulta, como no exemplo abaixo.',
@@ -56,7 +57,8 @@ export const ptBR = {
 
 export const en: typeof ptBR = {
   'input.title': 'PostgreSQL execution plans',
-  'input.description': 'View the plan chosen by PostgreSQL as a tree. pgPlanDoctor flags potential bottlenecks and suggests how to investigate them.',
+  'input.description':
+    'View the plan chosen by PostgreSQL as a tree. pgPlanDoctor flags potential bottlenecks and suggests how to investigate them.',
   'input.localDetail': 'The plan is analyzed and saved in this browser without being sent to a server.',
   'input.howToJson': 'How to get the JSON',
   'input.sqlHint': 'Put EXPLAIN (ANALYZE, FORMAT JSON) before your query, as shown below.',

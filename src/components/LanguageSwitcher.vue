@@ -11,9 +11,7 @@ const options = computed<Array<{ value: AppLocale; label: string; shortLabel: st
   { value: 'en', label: t('language.english'), shortLabel: 'EN' },
 ])
 
-const currentOption = computed(
-  () => options.value.find((option) => option.value === locale.value) ?? options.value[0],
-)
+const currentOption = computed(() => options.value.find((option) => option.value === locale.value) ?? options.value[0])
 
 function selectLanguage(command: string | number | object): void {
   if (command === 'pt-BR' || command === 'en') setLocale(command)

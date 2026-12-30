@@ -99,7 +99,10 @@
   stroke: var(--border-strong);
   stroke-width: 1;
   filter: none;
-  transition: stroke 120ms ease, stroke-width 120ms ease, transform 120ms ease;
+  transition:
+    stroke 120ms ease,
+    stroke-width 120ms ease,
+    transform 120ms ease;
 }
 
 .plan-node--attention .plan-node__surface {
@@ -341,7 +344,7 @@
   outline-width: 2px;
 }
 
-.plan-node-inspector__tabs button[aria-selected="true"] {
+.plan-node-inspector__tabs button[aria-selected='true'] {
   border-bottom-color: var(--primary);
   color: var(--ink-accent);
   font-weight: var(--weight-control);

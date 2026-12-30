@@ -58,10 +58,7 @@ function calculateQError(estimatedRows: number, actualRows: number): number {
   const safeEstimatedRows = Math.max(estimatedRows, 1)
   const safeActualRows = Math.max(actualRows, 1)
 
-  return Math.max(
-    safeEstimatedRows / safeActualRows,
-    safeActualRows / safeEstimatedRows,
-  )
+  return Math.max(safeEstimatedRows / safeActualRows, safeActualRows / safeEstimatedRows)
 }
 
 // O plano não registra o número do LIMIT. Quando a entrada estimada é maior que a estimativa
@@ -271,8 +268,7 @@ export function evaluatePlan(plan: PlanNode): HeuristicTip[] {
     // R05: ordenação ampla antes de LIMIT.
     if (node.type === 'Limit') {
       const sortNode = node.children?.find((child) => child.type === 'Sort')
-      const sortedRows =
-        sortNode?.children?.reduce((total, child) => total + accumulatedRows(child), 0) ?? 0
+      const sortedRows = sortNode?.children?.reduce((total, child) => total + accumulatedRows(child), 0) ?? 0
       const limitedRows = returnedRows
 
       if (

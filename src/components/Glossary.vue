@@ -20,16 +20,15 @@ const filteredTerms = computed(() => {
   const normalizedQuery = normalize(query.value.trim())
   const collator = new Intl.Collator(localeCode.value)
 
-  return glossaryTerms.value.filter((term) => {
-    if (!normalizedQuery) return true
+  return glossaryTerms.value
+    .filter((term) => {
+      if (!normalizedQuery) return true
 
-    return normalize([
-      term.term,
-      term.definition,
-      term.detail,
-      ...(term.aliases ?? []),
-    ].join(' ')).includes(normalizedQuery)
-  }).sort((a, b) => collator.compare(a.term, b.term))
+      return normalize([term.term, term.definition, term.detail, ...(term.aliases ?? [])].join(' ')).includes(
+        normalizedQuery,
+      )
+    })
+    .sort((a, b) => collator.compare(a.term, b.term))
 })
 </script>
 
@@ -49,12 +48,7 @@ const filteredTerms = computed(() => {
             :aria-label="t('glossary.searchLabel')"
             :placeholder="t('glossary.searchPlaceholder')"
           />
-          <button
-            v-if="query"
-            type="button"
-            :aria-label="t('glossary.clearSearch')"
-            @click="query = ''"
-          >
+          <button v-if="query" type="button" :aria-label="t('glossary.clearSearch')" @click="query = ''">
             <PhX :size="17" weight="bold" aria-hidden="true" />
           </button>
         </label>

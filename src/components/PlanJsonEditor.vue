@@ -23,7 +23,7 @@ const sqlPurposeTooltip = ref<InstanceType<typeof ElTooltip> | null>(null)
 let selectedExample: PlanExample | undefined
 const fileInput = ref<HTMLInputElement | null>(null)
 const editorError = ref<'required' | 'importError' | null>(null)
-const message = computed(() => editorError.value ? t('input.' + editorError.value) : props.error)
+const message = computed(() => (editorError.value ? t('input.' + editorError.value) : props.error))
 const lineCount = computed(() => model.value.split(/\r\n?|\n/).length)
 
 function replaceInput(source: string): void {
@@ -62,7 +62,7 @@ function analyze(): void {
 }
 
 function loadExample(command: string | number | object): void {
-  selectedExample = props.examples.find(item => item.id === command)
+  selectedExample = props.examples.find((item) => item.id === command)
 }
 
 function onExampleMenuVisibilityChange(visible: boolean): void {
@@ -76,7 +76,7 @@ function onExampleMenuVisibilityChange(visible: boolean): void {
 async function focusInput(): Promise<void> {
   await nextTick()
   // Aguarda a liberação do foco pelo menu antes de focalizar o campo.
-  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   if (!editor.value) return
   editor.value.setSelectionRange(0, 0)
   editor.value.focus()
@@ -84,9 +84,13 @@ async function focusInput(): Promise<void> {
   editor.value.scrollLeft = 0
 }
 
-watch(message, (error) => {
-  if (error) editor.value?.focus({ preventScroll: true })
-}, { flush: 'post' })
+watch(
+  message,
+  (error) => {
+    if (error) editor.value?.focus({ preventScroll: true })
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -95,7 +99,13 @@ watch(message, (error) => {
       <h2 id="plan-editor-title">{{ t('input.editorLabel') }}</h2>
       <div class="plan-editor__tools">
         <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
-        <button type="button" class="plan-import" :title="t('input.import')" :aria-label="t('input.import')" @click="fileInput?.click()">
+        <button
+          type="button"
+          class="plan-import"
+          :title="t('input.import')"
+          :aria-label="t('input.import')"
+          @click="fileInput?.click()"
+        >
           <PhFileArrowUp :size="17" aria-hidden="true" />
           <span>{{ t('input.importLabel') }}</span>
         </button>

@@ -10,12 +10,12 @@
 .analysis-workspace {
   position: relative;
   display: grid;
-  grid-template-areas: "tools graph";
+  grid-template-areas: 'tools graph';
   grid-template-columns: clamp(328px, 26vw, 400px) minmax(0, 1fr);
 }
 
 .analysis-workspace--tools-collapsed {
-  grid-template-areas: "graph";
+  grid-template-areas: 'graph';
   grid-template-columns: minmax(0, 1fr);
 }
 

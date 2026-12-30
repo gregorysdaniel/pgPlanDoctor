@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import {
-  PhArrowLeft,
-  PhArrowRight,
-  PhArrowSquareOut,
-  PhInfo,
-  PhWarningCircle,
-} from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowRight, PhArrowSquareOut, PhInfo, PhWarningCircle } from '@phosphor-icons/vue'
 import type { LearningArticle } from '../content/learningContent'
 import type { LearningReference } from '../content/learningContent'
 import { getAdjacentLearningArticles } from '../content/learningContent'
@@ -45,12 +39,7 @@ function referenceNumber(reference: LearningReference): number {
           <p>{{ article.summary }}</p>
         </header>
 
-        <section
-          v-for="section in article.sections"
-          :id="section.id"
-          :key="section.id"
-          class="learning-section"
-        >
+        <section v-for="section in article.sections" :id="section.id" :key="section.id" class="learning-section">
           <h2>
             {{ section.title }}
             <button
@@ -59,7 +48,9 @@ function referenceNumber(reference: LearningReference): number {
               type="button"
               :aria-label="t('learning.reference', { number: referenceNumber(section.source) })"
               @click="scrollToSection(`recommended-content-${referenceNumber(section.source)}`)"
-            >[{{ referenceNumber(section.source) }}]</button>
+            >
+              [{{ referenceNumber(section.source) }}]
+            </button>
           </h2>
           <p v-for="paragraph in section.paragraphs" :key="paragraph" v-html="paragraph"></p>
 
@@ -86,7 +77,6 @@ function referenceNumber(reference: LearningReference): number {
               <p>{{ section.callout.text }}</p>
             </div>
           </aside>
-
         </section>
 
         <section class="learning-references" aria-labelledby="learning-references-title">

@@ -31,16 +31,19 @@ function formatAnalyzedAt(value: string): string {
   if (isSameCalendarDay(date, yesterday)) return t('input.yesterday', { time })
 
   const formattedDate = new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric', month: 'short',
+    day: 'numeric',
+    month: 'short',
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
   }).format(date)
   return `${formattedDate}, ${time}`
 }
 
 function isSameCalendarDay(first: Date, second: Date): boolean {
-  return first.getFullYear() === second.getFullYear()
-    && first.getMonth() === second.getMonth()
-    && first.getDate() === second.getDate()
+  return (
+    first.getFullYear() === second.getFullYear() &&
+    first.getMonth() === second.getMonth() &&
+    first.getDate() === second.getDate()
+  )
 }
 
 const number = computed(() => new Intl.NumberFormat(locale.value))
@@ -48,15 +51,29 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
 
 <template>
   <section class="input-recents" aria-labelledby="recent-plans-title">
-    <h2 id="recent-plans-title" ref="heading" class="input-recents__heading" tabindex="-1">{{ t('input.recentTitle') }}</h2>
+    <h2 id="recent-plans-title" ref="heading" class="input-recents__heading" tabindex="-1">
+      {{ t('input.recentTitle') }}
+    </h2>
     <template v-if="plans.length">
       <ul id="recent-plan-items" class="input-recents__list">
         <li v-for="plan in plans" :key="plan.id">
-          <button type="button" :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })" @click="$emit('open', plan)">
+          <button
+            type="button"
+            :title="t('input.openRecentPlan', { title: formatRecentPlanTitle(plan) })"
+            @click="$emit('open', plan)"
+          >
             <strong>{{ formatRecentPlanTitle(plan) }}</strong>
-            <span>{{ t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', { count: number.format(plan.nodeCount) }) }}</span>
+            <span>{{
+              t(plan.nodeCount === 1 ? 'input.operator.one' : 'input.operator.other', {
+                count: number.format(plan.nodeCount),
+              })
+            }}</span>
             <span :class="{ 'recent-attention': plan.attentionCount }">
-              {{ t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', { count: number.format(plan.attentionCount) }) }}
+              {{
+                t(plan.attentionCount === 1 ? 'input.attention.one' : 'input.attention.other', {
+                  count: number.format(plan.attentionCount),
+                })
+              }}
             </span>
             <time :datetime="plan.analyzedAt">{{ formatAnalyzedAt(plan.analyzedAt) }}</time>
             <PhCaretRight :size="15" aria-hidden="true" />
