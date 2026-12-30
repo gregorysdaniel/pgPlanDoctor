@@ -115,7 +115,7 @@ Na página Sobre, preserve a descrição do processamento local, as condições 
 
 ## Validação e publicação
 
-- Use Node.js 22.12 ou superior. O workflow de publicação usa Node.js 24.
+- Use Node.js 22.12 ou superior. Os workflows usam Node.js 24.
 - Execute `npm test`, `npm run build` e `git diff --check` após as alterações.
 - Ao alterar o domínio, confira os exemplos e os casos afetados, incluindo zeros, campos ausentes e múltiplos achados.
 - O suporte e a validação da interface são exclusivos de navegadores em desktop. Celulares e tablets ficam fora dos requisitos de qualquer tarefa.

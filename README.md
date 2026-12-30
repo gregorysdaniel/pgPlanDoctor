@@ -77,4 +77,4 @@ Os links de feedback e benchmark já têm endereços padrão. Caso queira substi
 
 ## Publicação
 
-O [workflow de publicação](.github/workflows/deploy-pages.yml) publica no GitHub Pages após um push em `main` ou por acionamento manual.
+O [workflow de publicação](.github/workflows/deploy-pages.yml) publica no GitHub Pages após um push em `main` ou por acionamento manual, se os testes passarem. O [workflow de CI](.github/workflows/ci.yml) executa os testes e o build em pull requests e nas demais branches.
